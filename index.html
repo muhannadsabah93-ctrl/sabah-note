@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دفتر الملاحظات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- مكتبات Firebase SDK (App + Realtime Database + Analytics) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes floatPen {
+      0%, 100% { transform: translateY(0) rotate(-12deg); }
+      50% { transform: translateY(-8px) rotate(-6deg); }
+    }
+    .pen-anim {
+      animation: floatPen 1.8s ease-in-out infinite;
+    }
+    .fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake-anim {
+      animation: shake 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 1. شاشة البداية: دفتر ملاحظات وعليه قلم -->
+  <div id="splashScreen" onclick="closeSplash()" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6 cursor-pointer select-none">
+    <div class="relative bg-amber-100 text-slate-900 w-56 sm:w-72 h-72 sm:h-80 rounded-r-2xl rounded-l-md shadow-2xl border-r-8 border-amber-600 p-5 sm:p-6 flex flex-col justify-between">
+      <div class="absolute -right-3 top-6 bottom-6 flex flex-col justify-around">
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+      </div>
+      <div class="space-y-4 mt-3">
+        <div class="h-1 bg-amber-300/80 rounded w-3/4"></div>
+        <div class="h-1 bg-amber-300/80 rounded w-full"></div>
+        <div class="h-1 bg-amber-300/80 rounded w-5/6"></div>
+        <div class="h-1 bg-amber-300/80 rounded w-full"></div>
+        <div class="h-1 bg-amber-300/80 rounded w-2/3"></div>
+      </div>
+      <div class="text-center">
+        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-800">دفتر الملاحظات</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">اضغط للمتابعة</p>
+      </div>
+      <div class="pen-anim absolute -top-5 -left-4 sm:-top-6 sm:-left-6 bg-amber-500 text-slate-950 p-3 sm:p-4 rounded-2xl shadow-xl border-2 border-amber-300">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          <path d="m15 5 4 4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. شاشة الحماية: إدخل الرمز (تظهر مباشرة بعد شاشة الدفتر) -->
+  <div id="lockScreen" class="fixed inset-0 z-40 bg-slate-950 flex flex-col items-center justify-center p-4">
+    <div id="lockCard" class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-5 text-center">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+
+      <div>
+        <h2 class="text-xl font-extrabold text-white">أدخل الرمز</h2>
+        <p class="text-xs text-slate-400 mt-1">أدخل رمز الدخول للمتابعة إلى دفتر الملاحظات</p>
+      </div>
+
+      <div class="space-y-3">
+        <input type="password" id="loginPinInput" inputmode="numeric" maxlength="16" placeholder="••••" onkeydown="if(event.key==='Enter') unlockApp()" class="w-full h-12 bg-slate-950 border border-slate-700 rounded-xl px-4 text-center text-white text-2xl font-extrabold tracking-[0.35em] focus:outline-none focus:border-amber-500" />
+        <p id="loginPinError" class="hidden text-xs font-bold text-red-400">الرمز غير صحيح، حاول مرة أخرى</p>
+        <button type="button" onclick="unlockApp()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-base shadow-lg transition">
+          دخول
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. واجهة التطبيق الرئيسية (مخفية ومحمية حتى إدخال الرمز الصحيح) -->
+  <div id="appContent" class="hidden min-h-screen flex flex-col">
+
+    <!-- الهيدر العلوي المضغوط -->
+    <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-2 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
+        
+        <!-- العنوان المصغر + مؤشر اتصال Firebase -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="relative bg-amber-500/20 text-amber-400 p-1.5 rounded-lg border border-amber-500/30">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span id="fbStatusDot" title="حالة الاتصال بقاعدة البيانات" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-slate-900"></span>
+          </div>
+          <h1 class="text-sm sm:text-lg font-extrabold text-white hidden sm:block">الملاحظات</h1>
+        </div>
+
+        <!-- التبويبات مدمجة في المنتصف -->
+        <div class="flex-1 grid grid-cols-2 gap-1.5 max-w-md">
+          <button id="tabBtnEntry" type="button" onclick="switchTab('entry')" class="py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition">
+            إدخال ملاحظة
+          </button>
+          <button id="tabBtnLog" type="button" onclick="switchTab('log')" class="py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            السجل (<span id="tabLogCount">0</span>)
+          </button>
+        </div>
+
+        <!-- أزرار الجرس والضبط والقفل بجانب بعض -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- علامة الجرس والقائمة المنبثقة -->
+          <div class="relative" id="bellWrapper">
+            <button id="bellBtn" type="button" onclick="toggleReminderPopover(event)" aria-label="تنبيهات الملاحظات القادمة" class="relative p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-amber-400 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span id="bellBadge" class="hidden absolute -top-1 -left-1 bg-red-600 text-white text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow">0</span>
+            </button>
+
+            <!-- القائمة المنبثقة -->
+            <div id="reminderPopover" class="hidden fixed sm:absolute left-2.5 right-2.5 sm:right-auto sm:left-0 top-12 sm:top-full mt-1.5 w-auto sm:w-96 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-40 overflow-hidden">
+              <div class="px-3.5 py-2 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-white">تنبيهات الملاحظات القادمة</h3>
+                </div>
+                <span id="popoverCountText" class="text-xs font-bold text-amber-400">0 تنبيه</span>
+              </div>
+              <div id="reminderList" class="max-h-80 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- علامة الضبط بجانب الجرس -->
+          <button id="settingsBtn" type="button" onclick="openSettingsModal()" aria-label="ضبط الصلاحيات" title="ضبط الصلاحيات" class="relative p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 hover:text-amber-400 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+
+          <!-- زر قفل البرنامج -->
+          <button type="button" onclick="lockApp()" aria-label="قفل البرنامج" title="قفل البرنامج" class="p-2 rounded-lg bg-slate-800 hover:bg-red-500/20 active:scale-95 border border-slate-700 text-slate-300 hover:text-red-400 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col">
+
+      <!-- التبويب الأول: إدخال ملاحظة -->
+      <section id="tabEntry" class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-xl space-y-2.5 flex-1 flex flex-col">
+        
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnInternal" onclick="setNoteType('داخلية')" class="py-2 px-2.5 rounded-lg font-extrabold text-xs sm:text-sm border-2 border-amber-500 bg-amber-500/20 text-amber-300 transition">
+            ملاحظة داخلية
+          </button>
+          <button type="button" id="btnExternal" onclick="setNoteType('خارجية')" class="py-2 px-2.5 rounded-lg font-extrabold text-xs sm:text-sm border-2 border-slate-700 bg-slate-800 text-slate-400 hover:border-slate-600 transition">
+            ملاحظة خارجية
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <div>
+            <label for="noteDate" class="block text-xs font-bold text-slate-400 mb-0.5">تاريخ الملاحظة</label>
+            <input type="date" id="noteDate" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base font-bold focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label for="personName" class="block text-xs font-bold text-slate-400 mb-0.5">
+              <span id="personLabelText">اسم الموظف</span> <span class="text-[11px] text-slate-500 font-normal">(اختياري)</span>
+            </label>
+            <input type="text" id="personName" placeholder="اكتب اسم الموظف..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label for="companyName" class="block text-xs font-bold text-slate-400 mb-0.5">
+              <span id="companyLabelText">القسم</span> <span class="text-[11px] text-slate-500 font-normal">(اختياري)</span>
+            </label>
+            <input type="text" id="companyName" placeholder="اكتب اسم القسم..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <div class="flex-1 flex flex-col pt-0.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="block text-xs font-bold text-slate-400">الملاحظات</label>
+            <button type="button" onclick="addNoteField()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-400 px-2.5 py-1 rounded-md border border-slate-700 transition">
+              + إضافة ملاحظة أخرى
+            </button>
+          </div>
+          <div id="notesListContainer" class="space-y-2 flex-1">
+            <div class="flex gap-1.5 items-start">
+              <textarea rows="4" placeholder="اكتب الملاحظة هنا..." class="note-item-input w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-base leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button type="button" id="saveNoteBtn" onclick="saveNoteEntry()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-base shadow-lg transition">
+            إدخال وحفظ الملاحظة
+          </button>
+        </div>
+
+        <div id="saveToast" class="hidden text-center py-2 px-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs sm:text-sm">
+          تم حفظ الملاحظة ومزامنتها بنجاح!
+        </div>
+      </section>
+
+      <!-- التبويب الثاني: السجل -->
+      <section id="tabLog" class="hidden space-y-2.5">
+        
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 sm:p-3 shadow-xl space-y-2">
+          <div class="relative">
+            <input type="text" id="searchInput" oninput="renderLog()" placeholder="بحث بالموظف، القسم، الزبون، الشركة، أو أي كلمة..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg pr-9 pl-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 absolute right-3 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="filterType" onchange="renderLog()" aria-label="فلترة حسب النوع" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2.5 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500">
+              <option value="all">الكل (داخلية/خارجية)</option>
+              <option value="داخلية">داخلية فقط</option>
+              <option value="خارجية">خارجية فقط</option>
+            </select>
+
+            <div class="flex items-center gap-1">
+              <input type="date" id="filterDate" onchange="renderLog()" aria-label="فلترة حسب التاريخ" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500" />
+              <button type="button" onclick="clearDateFilter()" title="إظهار كل التواريخ" class="h-9 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold shrink-0 border border-slate-700">
+                الكل
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="logListContainer" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- نافذة الضبط والصلاحيات (رمز الأدمن 1965 فقط بدون أسماء) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      
+      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-extrabold text-white">إدارة الصلاحيات والرموز</h2>
+        <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- خطوة 1: إدخال رمز الأدمن -->
+      <div id="adminAuthBox" class="p-4 space-y-3">
+        <label for="adminPinInput" class="block text-xs sm:text-sm font-bold text-slate-300">أدخل رمز الأدمن</label>
+        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl px-4 text-center text-white text-lg font-extrabold tracking-widest focus:outline-none focus:border-amber-500" />
+        <p id="adminPinError" class="hidden text-xs font-bold text-red-400 text-center">الرمز غير صحيح</p>
+        <button type="button" onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+          دخول
+        </button>
+      </div>
+
+      <!-- خطوة 2: لوحة إضافة وإزالة الصلاحيات -->
+      <div id="permissionsPanel" class="hidden p-4 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
+        
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="text-xs font-extrabold text-amber-400">إضافة رمز صلاحية</div>
+          <input type="text" id="newRoleCode" maxlength="16" placeholder="اكتب الرمز فقط (مثلاً 2026)" class="w-full h-10 bg-slate-900 border border-slate-700 rounded-lg px-3 text-white text-sm font-bold focus:outline-none focus:border-amber-500" />
+          
+          <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-300 pt-1">
+            <label class="flex items-center gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="permEntry" checked class="accent-amber-500 w-4 h-4" />
+              <span>إدخال ملاحظة</span>
+            </label>
+            <label class="flex items-center gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="permLog" checked class="accent-amber-500 w-4 h-4" />
+              <span>عرض السجل</span>
+            </label>
+            <label class="flex items-center gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="permDelete" class="accent-amber-500 w-4 h-4" />
+              <span>حذف السجلات</span>
+            </label>
+            <label class="flex items-center gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="permBell" checked class="accent-amber-500 w-4 h-4" />
+              <span>تنبيهات الجرس</span>
+            </label>
+          </div>
+
+          <button type="button" onclick="addPermissionCode()" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+            + إضافة الصلاحية
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-300">الرموز والصلاحيات المضافة</div>
+          <div id="permissionsListContainer" class="space-y-2"></div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. إعدادات الاتصال بقاعدة بيانات Firebase (مشروع: sabahnote-94d4e)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCglZgB3fP0GKKi1-_0jRukXlQeJaZVdLU",
+      authDomain: "sabahnote-94d4e.firebaseapp.com",
+      databaseURL: "https://sabahnote-94d4e-default-rtdb.firebaseio.com",
+      projectId: "sabahnote-94d4e",
+      storageBucket: "sabahnote-94d4e.firebasestorage.app",
+      messagingSenderId: "317876067945",
+      appId: "1:317876067945:web:b13a05b1ade08637fe4cf8",
+      measurementId: "G-LMZPV3XELL"
+    };
+
+    let app = null;
+    let db = null;
+    let analytics = null;
+    let isFirebaseReady = false;
+
+    try {
+      app = firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      isFirebaseReady = true;
+      if (typeof firebase.analytics === 'function' && window.location.protocol !== 'file:') {
+        analytics = firebase.analytics();
+      }
+    } catch (err) {
+      console.error("Firebase Init Error:", err);
+    }
+
+    const ADMIN_PIN = '1965';
+    let currentNoteType = 'داخلية';
+    let notesDatabase = JSON.parse(localStorage.getItem('my_notebook_notes') || '[]');
+    let staffPermissions = JSON.parse(localStorage.getItem('my_notebook_permissions') || '[]');
+    let activePermission = null;
+
+    // =========================================================================
+    // 2. المزامنة اللحظية مع Firebase Realtime Database
+    // =========================================================================
+    function initFirebaseListeners() {
+      const statusDot = document.getElementById('fbStatusDot');
+      if (!isFirebaseReady || !db) {
+        if (statusDot) {
+          statusDot.className = "absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-slate-900";
+          statusDot.title = "وضع محلي";
+        }
+        return;
+      }
+
+      db.ref(".info/connected").on("value", (snap) => {
+        if (!statusDot) return;
+        if (snap.val() === true) {
+          statusDot.className = "absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-900";
+          statusDot.title = "متصل بقاعدة بيانات Firebase (sabahnote-94d4e)";
+        } else {
+          statusDot.className = "absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-slate-900";
+          statusDot.title = "غير متصل بالإنترنت";
+        }
+      });
+
+      db.ref("notebook_app/notes").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          notesDatabase = Object.keys(data)
+            .map(key => ({ ...data[key], firebaseKey: key }))
+            .sort((a, b) => (b.id || 0) - (a.id || 0));
+        } else {
+          notesDatabase = [];
+        }
+        localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        updateCounts();
+        renderReminders();
+        if (activePermission && activePermission.canLog) {
+          renderLog();
+        }
+      });
+
+      db.ref("notebook_app/permissions").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          staffPermissions = Object.keys(data)
+            .map(key => ({ ...data[key], firebaseKey: key }))
+            .sort((a, b) => (b.id || 0) - (a.id || 0));
+        } else {
+          staffPermissions = [];
+        }
+        localStorage.setItem('my_notebook_permissions', JSON.stringify(staffPermissions));
+        renderPermissionsList();
+      });
+    }
+
+    function getLocalTodayStr() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function setTodayDate() {
+      document.getElementById('noteDate').value = getLocalTodayStr();
+    }
+
+    function closeSplash() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash || splash.style.display === 'none') return;
+      splash.classList.add('fade-out');
+      setTimeout(() => {
+        splash.style.display = 'none';
+        document.getElementById('loginPinInput').focus();
+      }, 600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTodayDate();
+      setNoteType('داخلية');
+      initFirebaseListeners();
+      updateCounts();
+      setTimeout(closeSplash, 2000);
+    });
+
+    // التحقق من الرمز عند فتح البرنامج
+    function unlockApp() {
+      const input = document.getElementById('loginPinInput');
+      const errEl = document.getElementById('loginPinError');
+      const card = document.getElementById('lockCard');
+      const enteredCode = input.value.trim();
+
+      if (enteredCode === ADMIN_PIN) {
+        activePermission = {
+          isAdmin: true,
+          code: ADMIN_PIN,
+          canEntry: true,
+          canLog: true,
+          canDelete: true,
+          canBell: true
+        };
+      } else {
+        const matchedStaff = staffPermissions.find(p => p.code === enteredCode);
+        if (matchedStaff) {
+          activePermission = {
+            isAdmin: false,
+            code: matchedStaff.code,
+            canEntry: matchedStaff.canEntry,
+            canLog: matchedStaff.canLog,
+            canDelete: matchedStaff.canDelete,
+            canBell: matchedStaff.canBell
+          };
+        } else {
+          errEl.classList.remove('hidden');
+          card.classList.remove('shake-anim');
+          void card.offsetWidth;
+          card.classList.add('shake-anim');
+          input.value = '';
+          input.focus();
+          return;
+        }
+      }
+
+      errEl.classList.add('hidden');
+      input.value = '';
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appContent').classList.remove('hidden');
+
+      applyPermissionRestrictions();
+      updateCounts();
+      renderReminders();
+    }
+
+    // قفل البرنامج والعودة لشاشة إدخال الرمز
+    function lockApp() {
+      activePermission = null;
+      document.getElementById('reminderPopover').classList.add('hidden');
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('appContent').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('loginPinInput').value = '';
+      document.getElementById('loginPinError').classList.add('hidden');
+      setTimeout(() => document.getElementById('loginPinInput').focus(), 100);
+    }
+
+    function applyPermissionRestrictions() {
+      if (!activePermission) return;
+      const btnEntry = document.getElementById('tabBtnEntry');
+      const btnLog = document.getElementById('tabBtnLog');
+      const bellBtn = document.getElementById('bellBtn');
+
+      btnEntry.classList.toggle('opacity-40', !activePermission.canEntry);
+      btnEntry.disabled = !activePermission.canEntry;
+
+      btnLog.classList.toggle('opacity-40', !activePermission.canLog);
+      btnLog.disabled = !activePermission.canLog;
+
+      bellBtn.classList.toggle('opacity-40', !activePermission.canBell);
+      bellBtn.disabled = !activePermission.canBell;
+      if (!activePermission.canBell) {
+        document.getElementById('reminderPopover').classList.add('hidden');
+      }
+
+      if (activePermission.canEntry) {
+        switchTab('entry');
+      } else if (activePermission.canLog) {
+        switchTab('log');
+      } else {
+        document.getElementById('tabEntry').classList.add('hidden');
+        document.getElementById('tabLog').classList.add('hidden');
+      }
+    }
+
+    function openSettingsModal() {
+      if (!activePermission) return;
+      document.getElementById('reminderPopover').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPinError').classList.add('hidden');
+
+      if (activePermission.isAdmin) {
+        document.getElementById('adminAuthBox').classList.add('hidden');
+        document.getElementById('permissionsPanel').classList.remove('hidden');
+        renderPermissionsList();
+      } else {
+        document.getElementById('adminAuthBox').classList.remove('hidden');
+        document.getElementById('permissionsPanel').classList.add('hidden');
+        setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+      }
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const errEl = document.getElementById('adminPinError');
+      if (pin === ADMIN_PIN) {
+        errEl.classList.add('hidden');
+        activePermission = {
+          isAdmin: true,
+          code: ADMIN_PIN,
+          canEntry: true,
+          canLog: true,
+          canDelete: true,
+          canBell: true
+        };
+        applyPermissionRestrictions();
+        renderReminders();
+        renderLog();
+        document.getElementById('adminAuthBox').classList.add('hidden');
+        document.getElementById('permissionsPanel').classList.remove('hidden');
+        renderPermissionsList();
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // إضافة رمز صلاحية إلى Firebase + المحلي
+    async function addPermissionCode() {
+      const code = document.getElementById('newRoleCode').value.trim();
+      if (!code) {
+        alert('يرجى كتابة الرمز أولاً.');
+        return;
+      }
+      if (code === ADMIN_PIN) {
+        alert('هذا الرمز مخصص للأدمن.');
+        return;
+      }
+      if (staffPermissions.some(p => p.code === code)) {
+        alert('هذا الرمز مضاف مسبقاً.');
+        return;
+      }
+
+      const id = Date.now();
+      const entry = {
+        id: id,
+        code: code,
+        canEntry: document.getElementById('permEntry').checked,
+        canLog: document.getElementById('permLog').checked,
+        canDelete: document.getElementById('permDelete').checked,
+        canBell: document.getElementById('permBell').checked
+      };
+
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/permissions/${id}`).set(entry);
+      } else {
+        staffPermissions.unshift(entry);
+        localStorage.setItem('my_notebook_permissions', JSON.stringify(staffPermissions));
+        renderPermissionsList();
+      }
+
+      document.getElementById('newRoleCode').value = '';
+    }
+
+    // إزالة رمز صلاحية من Firebase + المحلي
+    async function removePermissionCode(id) {
+      if (!confirm('هل تريد إزالة هذا الرمز وصلاحياته؟')) return;
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/permissions/${id}`).remove();
+      } else {
+        staffPermissions = staffPermissions.filter(p => p.id !== id);
+        localStorage.setItem('my_notebook_permissions', JSON.stringify(staffPermissions));
+        renderPermissionsList();
+      }
+    }
+
+    function renderPermissionsList() {
+      const container = document.getElementById('permissionsListContainer');
+      if (!container) return;
+      if (staffPermissions.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
+            لا توجد رموز صلاحيات مضافة حالياً.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = staffPermissions.map(p => {
+        const tags = [];
+        if (p.canEntry) tags.push('إدخال');
+        if (p.canLog) tags.push('السجل');
+        if (p.canDelete) tags.push('حذف');
+        if (p.canBell) tags.push('الجرس');
+
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-sm font-extrabold text-white tracking-wider">${escapeHtml(p.code)}</span>
+              <p class="text-[11px] text-slate-400 mt-0.5">${tags.length ? tags.join(' • ') : 'بدون صلاحيات'}</p>
+            </div>
+            <button type="button" onclick="removePermissionCode(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold border border-red-500/20 shrink-0">
+              إزالة
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('bellWrapper');
+      const popover = document.getElementById('reminderPopover');
+      if (wrapper && popover && !wrapper.contains(e.target)) {
+        popover.classList.add('hidden');
+      }
+    });
+
+    function toggleReminderPopover(event) {
+      event.stopPropagation();
+      if (!activePermission || !activePermission.canBell) return;
+      const popover = document.getElementById('reminderPopover');
+      popover.classList.toggle('hidden');
+      if (!popover.classList.contains('hidden')) {
+        renderReminders();
+      }
+    }
+
+    function getFieldLabelsByType(type) {
+      if (type === 'داخلية') {
+        return { personLabel: 'الموظف', companyLabel: 'القسم' };
+      }
+      return { personLabel: 'الزبون', companyLabel: 'الشركة' };
+    }
+
+    function getUpcomingNotes() {
+      const todayStr = getLocalTodayStr();
+      return notesDatabase
+        .filter(item => item.date && item.date >= todayStr)
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderReminders() {
+      const todayStr = getLocalTodayStr();
+      const upcoming = getUpcomingNotes();
+      const badge = document.getElementById('bellBadge');
+      const countText = document.getElementById('popoverCountText');
+      const listEl = document.getElementById('reminderList');
+
+      countText.textContent = `${upcoming.length} ${upcoming.length === 1 ? 'تنبيه' : 'تنبيهات'}`;
+
+      if (upcoming.length > 0 && activePermission && activePermission.canBell) {
+        badge.textContent = upcoming.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (upcoming.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-6 text-center text-slate-400 text-xs sm:text-sm">
+            لا توجد ملاحظات لليوم أو مواعيد قادمة حالياً.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = upcoming.map(item => {
+        const isToday = item.date === todayStr;
+        const statusLabel = isToday ? 'اليوم' : 'قادم';
+        const statusClass = isToday
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+
+        const labels = getFieldLabelsByType(item.type);
+        const metaParts = [];
+        if (item.person) metaParts.push(`${labels.personLabel}: ${escapeHtml(item.person)}`);
+        if (item.company) metaParts.push(`${labels.companyLabel}: ${escapeHtml(item.company)}`);
+        const metaText = metaParts.length ? `<p class="text-[11px] text-slate-400 mt-0.5">${metaParts.join(' • ')}</p>` : '';
+
+        const firstNote = item.notes && item.notes.length ? escapeHtml(item.notes[0]) : '';
+        const extraCount = item.notes && item.notes.length > 1 ? ` (+${item.notes.length - 1} أخرى)` : '';
+
+        return `
+          <button type="button" onclick="openNoteInLog('${item.date}')" class="w-full text-right bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/40 rounded-lg p-2.5 transition block">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded border ${statusClass}">${statusLabel} (${item.type})</span>
+              <span class="text-[11px] font-bold text-slate-400">📅 ${item.date}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-100 line-clamp-2">${firstNote}<span class="text-amber-400 text-xs">${extraCount}</span></p>
+            ${metaText}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openNoteInLog(dateStr) {
+      if (!activePermission || !activePermission.canLog) return;
+      document.getElementById('reminderPopover').classList.add('hidden');
+      document.getElementById('filterDate').value = dateStr;
+      switchTab('log');
+    }
+
+    function switchTab(tab) {
+      if (!activePermission) return;
+      if (tab === 'entry' && !activePermission.canEntry) return;
+      if (tab === 'log' && !activePermission.canLog) return;
+
+      const tabEntry = document.getElementById('tabEntry');
+      const tabLog = document.getElementById('tabLog');
+      const btnEntry = document.getElementById('tabBtnEntry');
+      const btnLog = document.getElementById('tabBtnLog');
+
+      if (tab === 'entry') {
+        tabEntry.classList.remove('hidden');
+        tabLog.classList.add('hidden');
+        btnEntry.className = 'py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition';
+        btnLog.className = `py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition ${!activePermission.canLog ? 'opacity-40' : ''}`;
+      } else {
+        tabEntry.classList.add('hidden');
+        tabLog.classList.remove('hidden');
+        btnLog.className = 'py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition';
+        btnEntry.className = `py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition ${!activePermission.canEntry ? 'opacity-40' : ''}`;
+        renderLog();
+      }
+    }
+
+    function setNoteType(type) {
+      currentNoteType = type;
+      const btnIn = document.getElementById('btnInternal');
+      const btnEx = document.getElementById('btnExternal');
+      const personLabel = document.getElementById('personLabelText');
+      const companyLabel = document.getElementById('companyLabelText');
+      const personInput = document.getElementById('personName');
+      const companyInput = document.getElementById('companyName');
+
+      const activeClass = 'py-2 px-2.5 rounded-lg font-extrabold text-xs sm:text-sm border-2 border-amber-500 bg-amber-500/20 text-amber-300 transition';
+      const inactiveClass = 'py-2 px-2.5 rounded-lg font-extrabold text-xs sm:text-sm border-2 border-slate-700 bg-slate-800 text-slate-400 hover:border-slate-600 transition';
+
+      if (type === 'داخلية') {
+        btnIn.className = activeClass;
+        btnEx.className = inactiveClass;
+        personLabel.textContent = 'اسم الموظف';
+        personInput.placeholder = 'اكتب اسم الموظف...';
+        companyLabel.textContent = 'القسم';
+        companyInput.placeholder = 'اكتب اسم القسم...';
+      } else {
+        btnEx.className = activeClass;
+        btnIn.className = inactiveClass;
+        personLabel.textContent = 'اسم الزبون';
+        personInput.placeholder = 'اكتب اسم الزبون...';
+        companyLabel.textContent = 'اسم الشركة';
+        companyInput.placeholder = 'اكتب اسم الشركة...';
+      }
+    }
+
+    function addNoteField() {
+      const container = document.getElementById('notesListContainer');
+      const row = document.createElement('div');
+      row.className = 'flex gap-1.5 items-start';
+      row.innerHTML = `
+        <textarea rows="3" placeholder="اكتب ملاحظة إضافية..." class="note-item-input w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-base leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+        <button type="button" onclick="this.parentElement.remove()" title="حذف هذه الملاحظة" class="w-10 h-10 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold shrink-0">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    // حفظ الملاحظة في Firebase Realtime Database + المحلي
+    async function saveNoteEntry() {
+      if (!activePermission || !activePermission.canEntry) return;
+      const date = document.getElementById('noteDate').value;
+      const person = document.getElementById('personName').value.trim();
+      const company = document.getElementById('companyName').value.trim();
+      const noteInputs = document.querySelectorAll('.note-item-input');
+      
+      const notesList = [];
+      noteInputs.forEach(input => {
+        const val = input.value.trim();
+        if (val) notesList.push(val);
+      });
+
+      if (notesList.length === 0) {
+        alert('يرجى كتابة ملاحظة واحدة على الأقل قبل الإدخال.');
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveNoteBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'جاري الحفظ...';
+
+      const id = Date.now();
+      const newEntry = {
+        id: id,
+        type: currentNoteType,
+        date: date,
+        person: person,
+        company: company,
+        notes: notesList,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        if (isFirebaseReady && db) {
+          await db.ref(`notebook_app/notes/${id}`).set(newEntry);
+        } else {
+          notesDatabase.unshift(newEntry);
+          localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+          updateCounts();
+          renderReminders();
+        }
+
+        document.getElementById('personName').value = '';
+        document.getElementById('companyName').value = '';
+        document.getElementById('notesListContainer').innerHTML = `
+          <div class="flex gap-1.5 items-start">
+            <textarea rows="4" placeholder="اكتب الملاحظة هنا..." class="note-item-input w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-base leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+        `;
+
+        const toast = document.getElementById('saveToast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2500);
+      } catch (err) {
+        alert('حدث خطأ أثناء الحفظ في قاعدة البيانات: ' + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'إدخال وحفظ الملاحظة';
+      }
+    }
+
+    function updateCounts() {
+      document.getElementById('tabLogCount').textContent = notesDatabase.length;
+    }
+
+    function clearDateFilter() {
+      document.getElementById('filterDate').value = '';
+      renderLog();
+    }
+
+    // حذف سجل من Firebase + المحلي
+    async function deleteEntry(id) {
+      if (!activePermission || !activePermission.canDelete) return;
+      if (!confirm('هل تريد حذف هذا السجل نهائياً؟')) return;
+
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/notes/${id}`).remove();
+      } else {
+        notesDatabase = notesDatabase.filter(item => item.id !== id);
+        localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        updateCounts();
+        renderReminders();
+        renderLog();
+      }
+    }
+
+    function renderLog() {
+      if (!activePermission || !activePermission.canLog) return;
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filterType').value;
+      const dateFilter = document.getElementById('filterDate').value;
+      const container = document.getElementById('logListContainer');
+
+      const filtered = notesDatabase.filter(item => {
+        const matchType = typeFilter === 'all' || item.type === typeFilter;
+        const matchDate = !dateFilter || item.date === dateFilter;
+        const allText = [
+          item.person || '',
+          item.company || '',
+          ...(item.notes || [])
+        ].join(' ').toLowerCase();
+        const matchQuery = !query || allText.includes(query);
+
+        return matchType && matchDate && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-slate-400 text-sm">
+            لا توجد ملاحظات مطابقة للبحث أو الفلترة الحالية.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const badgeStyle = item.type === 'داخلية'
+          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+          : 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+
+        const labels = getFieldLabelsByType(item.type);
+
+        const notesHtml = (item.notes || []).map(n => `
+          <li class="flex items-start gap-2 text-slate-100 text-base leading-relaxed">
+            <span class="text-amber-400 font-bold mt-0.5">•</span>
+            <span>${escapeHtml(n)}</span>
+          </li>
+        `).join('');
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-md space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold border ${badgeStyle}">
+                  ملاحظة ${item.type}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-800 text-slate-300">
+                  📅 ${item.date || 'بدون تاريخ'}
+                </span>
+              </div>
+              ${activePermission.canDelete ? `
+                <button type="button" onclick="deleteEntry(${item.id})" class="text-xs px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-bold transition">
+                  حذف
+                </button>
+              ` : ''}
+            </div>
+
+            ${(item.person || item.company) ? `
+              <div class="flex flex-wrap gap-2 text-xs sm:text-sm">
+                ${item.person ? `<div class="bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800"><span class="text-slate-400">${labels.personLabel}:</span> <strong class="text-white">${escapeHtml(item.person)}</strong></div>` : ''}
+                ${item.company ? `<div class="bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800"><span class="text-slate-400">${labels.companyLabel}:</span> <strong class="text-white">${escapeHtml(item.company)}</strong></div>` : ''}
+              </div>
+            ` : ''}
+
+            <ul class="space-y-1.5">
+              ${notesHtml}
+            </ul>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
