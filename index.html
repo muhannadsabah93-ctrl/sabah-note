@@ -1447,15 +1447,40 @@
 
         const labels = getFieldLabelsByType(item.type);
 
-        const notesHtml = (item.notes || []).map(n => `
-          <li class="flex items-start gap-2 text-slate-100 text-base leading-relaxed">
-            <span class="text-amber-400 font-bold mt-0.5">•</span>
-            <span>${escapeHtml(n)}</span>
-          </li>
-        `).join('');
-
         const targetName = item.person || item.company || '';
         const targetRole = item.person ? labels.personLabel : (item.company ? labels.companyLabel : '');
+
+        const notesHtml = (item.notes || []).map((n, idx) => `
+          <li id="dateNoteRow_${item.id}_${idx}" class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5 space-y-2">
+            <div id="dateNoteView_${item.id}_${idx}" class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 text-slate-100 text-base leading-relaxed">
+                <span class="text-amber-400 font-bold mt-0.5">•</span>
+                <span>${escapeHtml(n)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="toggleInlineDateNoteEdit(${item.id}, ${idx})" class="text-xs px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold transition">
+                  تعديل
+                </button>
+                ${activePermission.canDelete ? `
+                  <button type="button" onclick="deleteSingleNoteLine(${item.id}, ${idx})" class="text-xs px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-bold transition">
+                    حذف
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <div id="dateNoteEditBox_${item.id}_${idx}" class="hidden space-y-2">
+              <textarea id="inlineEditInput_${item.id}_${idx}" rows="2" class="w-full bg-slate-900 border border-amber-500/60 rounded-lg px-3 py-2 text-white text-sm focus:outline-none">${escapeHtml(n)}</textarea>
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" onclick="saveInlineDateNote(${item.id}, ${idx})" class="text-xs px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+                  حفظ التعديل
+                </button>
+                <button type="button" onclick="toggleInlineDateNoteEdit(${item.id}, ${idx}, false)" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">
+                  إلغاء
+                </button>
+              </div>
+            </div>
+          </li>
+        `).join('');
 
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-md space-y-2.5">
@@ -1495,6 +1520,46 @@
           </div>
         `;
       }).join('');
+    }
+
+    function toggleInlineDateNoteEdit(recordId, lineIndex, show = true) {
+      const viewEl = document.getElementById(`dateNoteView_${recordId}_${lineIndex}`);
+      const editBox = document.getElementById(`dateNoteEditBox_${recordId}_${lineIndex}`);
+      if (!viewEl || !editBox) return;
+      if (show) {
+        viewEl.classList.add('hidden');
+        editBox.classList.remove('hidden');
+        const inp = document.getElementById(`inlineEditInput_${recordId}_${lineIndex}`);
+        if (inp) inp.focus();
+      } else {
+        editBox.classList.add('hidden');
+        viewEl.classList.remove('hidden');
+      }
+    }
+
+    async function saveInlineDateNote(recordId, lineIndex) {
+      const inputEl = document.getElementById(`inlineEditInput_${recordId}_${lineIndex}`);
+      if (!inputEl) return;
+      const updatedText = inputEl.value.trim();
+      if (!updatedText) {
+        alert('لا يمكن ترك نص الملاحظة فارغاً.');
+        return;
+      }
+
+      const targetRecord = notesDatabase.find(r => r.id === recordId);
+      if (!targetRecord) return;
+
+      const updatedNotes = [...(targetRecord.notes || [])];
+      updatedNotes[lineIndex] = updatedText;
+
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/notes/${recordId}/notes`).set(updatedNotes);
+      } else {
+        targetRecord.notes = updatedNotes;
+        localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        renderLog();
+        renderReminders();
+      }
     }
 
     function escapeHtml(text) {
