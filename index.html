@@ -19,6 +19,11 @@
       color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
     }
+    .num-date {
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
     @keyframes floatPen {
       0%, 100% { transform: translateY(0) rotate(-12deg); }
       50% { transform: translateY(-8px) rotate(-6deg); }
@@ -80,7 +85,7 @@
     </div>
   </div>
 
-  <!-- 2. شاشة الحماية: إدخل الرمز (تظهر مباشرة بعد شاشة الدفتر) -->
+  <!-- 2. شاشة الحماية: إدخل الرمز -->
   <div id="lockScreen" class="fixed inset-0 z-40 bg-slate-950 flex flex-col items-center justify-center p-4">
     <div id="lockCard" class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-5 text-center">
       <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
@@ -105,14 +110,13 @@
     </div>
   </div>
 
-  <!-- 3. واجهة التطبيق الرئيسية (مخفية ومحمية حتى إدخال الرمز الصحيح) -->
+  <!-- 3. واجهة التطبيق الرئيسية -->
   <div id="appContent" class="hidden min-h-screen flex flex-col">
 
     <!-- الهيدر العلوي المضغوط -->
     <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
       <div class="max-w-4xl mx-auto px-2 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
         
-        <!-- العنوان المصغر + مؤشر اتصال Firebase -->
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="relative bg-amber-500/20 text-amber-400 p-1.5 rounded-lg border border-amber-500/30">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -126,7 +130,6 @@
           <h1 class="text-sm sm:text-lg font-extrabold text-white hidden sm:block">الملاحظات</h1>
         </div>
 
-        <!-- التبويبات مدمجة في المنتصف -->
         <div class="flex-1 grid grid-cols-2 gap-1.5 max-w-md">
           <button id="tabBtnEntry" type="button" onclick="switchTab('entry')" class="py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition">
             إدخال ملاحظة
@@ -136,9 +139,7 @@
           </button>
         </div>
 
-        <!-- أزرار الجرس والضبط والقفل بجانب بعض -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <!-- علامة الجرس والقائمة المنبثقة -->
           <div class="relative" id="bellWrapper">
             <button id="bellBtn" type="button" onclick="toggleReminderPopover(event)" aria-label="تنبيهات الملاحظات القادمة" class="relative p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-amber-400 transition">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -148,7 +149,6 @@
               <span id="bellBadge" class="hidden absolute -top-1 -left-1 bg-red-600 text-white text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow">0</span>
             </button>
 
-            <!-- القائمة المنبثقة -->
             <div id="reminderPopover" class="hidden fixed sm:absolute left-2.5 right-2.5 sm:right-auto sm:left-0 top-12 sm:top-full mt-1.5 w-auto sm:w-96 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-40 overflow-hidden">
               <div class="px-3.5 py-2 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-1.5">
@@ -161,7 +161,6 @@
             </div>
           </div>
 
-          <!-- علامة الضبط بجانب الجرس -->
           <button id="settingsBtn" type="button" onclick="openSettingsModal()" aria-label="ضبط الصلاحيات" title="ضبط الصلاحيات" class="relative p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 hover:text-amber-400 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"/>
@@ -169,7 +168,6 @@
             </svg>
           </button>
 
-          <!-- زر قفل البرنامج -->
           <button type="button" onclick="lockApp()" aria-label="قفل البرنامج" title="قفل البرنامج" class="p-2 rounded-lg bg-slate-800 hover:bg-red-500/20 active:scale-95 border border-slate-700 text-slate-300 hover:text-red-400 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
@@ -198,22 +196,24 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
-            <label for="noteDate" class="block text-xs font-bold text-slate-400 mb-0.5">تاريخ الملاحظة</label>
-            <input type="date" id="noteDate" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base font-bold focus:outline-none focus:border-amber-500" />
+            <label for="noteDate" class="block text-xs font-bold text-slate-400 mb-0.5">تاريخ الملاحظة (رقم اليوم)</label>
+            <input type="date" id="noteDate" class="num-date w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base font-bold focus:outline-none focus:border-amber-500" />
           </div>
 
           <div>
             <label for="personName" class="block text-xs font-bold text-slate-400 mb-0.5">
-              <span id="personLabelText">اسم الموظف</span> <span class="text-[11px] text-slate-500 font-normal">(اختياري)</span>
+              <span id="personLabelText">اسم الموظف</span> <span class="text-[11px] text-amber-400/90 font-normal">(يُضاف تلقائياً للسجل والقائمة)</span>
             </label>
-            <input type="text" id="personName" placeholder="اكتب اسم الموظف..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+            <input type="text" id="personName" list="knownPeopleDatalist" placeholder="اكتب اسم الموظف..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+            <datalist id="knownPeopleDatalist"></datalist>
           </div>
 
           <div>
             <label for="companyName" class="block text-xs font-bold text-slate-400 mb-0.5">
-              <span id="companyLabelText">القسم</span> <span class="text-[11px] text-slate-500 font-normal">(اختياري)</span>
+              <span id="companyLabelText">القسم</span> <span class="text-[11px] text-amber-400/90 font-normal">(يُضاف تلقائياً للقائمة)</span>
             </label>
-            <input type="text" id="companyName" placeholder="اكتب اسم القسم..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+            <input type="text" id="companyName" list="knownEntitiesDatalist" placeholder="اكتب اسم القسم..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+            <datalist id="knownEntitiesDatalist"></datalist>
           </div>
         </div>
 
@@ -246,6 +246,16 @@
       <section id="tabLog" class="hidden space-y-2.5">
         
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 sm:p-3 shadow-xl space-y-2">
+          <!-- نمط العرض: الافتراضي هو عرض السجل حسب التاريخ، مع إمكانية عرض حسب الأسماء -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button type="button" id="viewModeAllBtn" onclick="setLogViewMode('all_notes')" class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition">
+              السجل حسب التاريخ
+            </button>
+            <button type="button" id="viewModePeopleBtn" onclick="setLogViewMode('people')" class="py-1.5 px-2 rounded-lg text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition">
+              عرض حسب الأسماء (<span id="peopleCountBadge">0</span>)
+            </button>
+          </div>
+
           <div class="relative">
             <input type="text" id="searchInput" oninput="renderLog()" placeholder="بحث بالموظف، القسم، الزبون، الشركة، أو أي كلمة..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg pr-9 pl-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 absolute right-3 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -253,7 +263,12 @@
             </svg>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <!-- القائمة المنسدلة الموحدة للموظف / الشركة / الزبون / القسم -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="filterEntitySelect" onchange="renderLog()" aria-label="اختيار الموظف أو الشركة أو الزبون أو القسم" class="w-full h-9 bg-slate-950 border border-amber-500/40 rounded-lg px-2.5 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500">
+              <option value="all">الكل (موظف / زبون / شركة / قسم)</option>
+            </select>
+
             <select id="filterType" onchange="renderLog()" aria-label="فلترة حسب النوع" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2.5 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500">
               <option value="all">الكل (داخلية/خارجية)</option>
               <option value="داخلية">داخلية فقط</option>
@@ -261,11 +276,20 @@
             </select>
 
             <div class="flex items-center gap-1">
-              <input type="date" id="filterDate" onchange="renderLog()" aria-label="فلترة حسب التاريخ" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500" />
+              <input type="date" id="filterDate" onchange="renderLog()" aria-label="فلترة حسب التاريخ" class="num-date w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500" />
               <button type="button" onclick="clearDateFilter()" title="إظهار كل التواريخ" class="h-9 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold shrink-0 border border-slate-700">
                 الكل
               </button>
             </div>
+          </div>
+
+          <!-- ترتيب التاريخ في وضع عرض السجل حسب التاريخ -->
+          <div id="dateSortBar" class="flex items-center justify-between pt-0.5 text-xs">
+            <span class="text-slate-400 font-bold">ترتيب حسب التاريخ الرقمي:</span>
+            <select id="dateSortOrder" onchange="renderLog()" class="h-8 bg-slate-950 border border-slate-700 rounded-lg px-2 text-amber-300 font-bold focus:outline-none focus:border-amber-500">
+              <option value="desc">الأحدث أولاً (تنازلي)</option>
+              <option value="asc">الأقدم أولاً (تصاعدي)</option>
+            </select>
           </div>
         </div>
 
@@ -275,7 +299,33 @@
     </main>
   </div>
 
-  <!-- نافذة الضبط والصلاحيات (رمز الأدمن 1965 فقط بدون أسماء) -->
+  <!-- نافذة فتح / إضافة / تعديل ملاحظات الاسم أو السجل -->
+  <div id="personNotesModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h2 id="modalPersonTitle" class="text-sm sm:text-base font-extrabold text-white">ملاحظات الاسم</h2>
+          <p id="modalPersonSubtitle" class="text-[11px] text-amber-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closePersonNotesModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div id="modalNotesBody" class="p-4 overflow-y-auto custom-scroll space-y-3 flex-1"></div>
+
+      <div class="p-3.5 bg-slate-950 border-t border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="modalNewNoteText" class="text-xs font-extrabold text-amber-400">إضافة ملاحظة جديدة لهذا الاسم</label>
+          <span id="modalTodayBadge" class="num-date text-xs font-bold text-slate-300 bg-slate-900 px-2 py-0.5 rounded border border-slate-800"></span>
+        </div>
+        <textarea id="modalNewNoteText" rows="2" placeholder="اكتب الملاحظة الجديدة هنا..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500"></textarea>
+        <button type="button" onclick="addNoteToCurrentPerson()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+          + حفظ وإضافة الملاحظة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الضبط والصلاحيات -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       
@@ -284,7 +334,6 @@
         <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
       </div>
 
-      <!-- خطوة 1: إدخال رمز الأدمن -->
       <div id="adminAuthBox" class="p-4 space-y-3">
         <label for="adminPinInput" class="block text-xs sm:text-sm font-bold text-slate-300">أدخل رمز الأدمن</label>
         <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl px-4 text-center text-white text-lg font-extrabold tracking-widest focus:outline-none focus:border-amber-500" />
@@ -294,7 +343,6 @@
         </button>
       </div>
 
-      <!-- خطوة 2: لوحة إضافة وإزالة الصلاحيات -->
       <div id="permissionsPanel" class="hidden p-4 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
         
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
@@ -368,9 +416,131 @@
 
     const ADMIN_PIN = '1965';
     let currentNoteType = 'داخلية';
+    let currentLogViewMode = 'all_notes'; // الافتراضي: عرض السجل حسب التاريخ، مع إمكانية العرض حسب الأسماء
+    let currentModalTarget = null;
+
     let notesDatabase = JSON.parse(localStorage.getItem('my_notebook_notes') || '[]');
+    let directoryRegistry = JSON.parse(localStorage.getItem('my_notebook_directory') || '[]');
     let staffPermissions = JSON.parse(localStorage.getItem('my_notebook_permissions') || '[]');
     let activePermission = null;
+
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatNumericDate(dateStr) {
+      if (!dateStr) return '00-00-0000';
+      const parts = String(dateStr).split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return String(dateStr);
+    }
+
+    function setTodayDate() {
+      document.getElementById('noteDate').value = getLocalTodayStr();
+    }
+
+    async function registerDirectoryEntries(entries) {
+      if (!Array.isArray(entries) || entries.length === 0) return;
+      let changed = false;
+
+      for (const item of entries) {
+        const cleanName = (item.name || '').trim();
+        const roleLabel = (item.roleLabel || '').trim();
+        const noteType = item.noteType || 'داخلية';
+        if (!cleanName) continue;
+
+        const key = `${roleLabel}::${cleanName.toLowerCase()}`;
+        const existing = directoryRegistry.find(d => `${d.roleLabel}::${(d.name || '').toLowerCase()}` === key);
+
+        if (!existing) {
+          const entry = {
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            name: cleanName,
+            roleLabel: roleLabel,
+            noteType: noteType
+          };
+          directoryRegistry.push(entry);
+          changed = true;
+          if (isFirebaseReady && db) {
+            await db.ref(`notebook_app/directory/${entry.id}`).set(entry);
+          }
+        }
+      }
+
+      if (changed) {
+        localStorage.setItem('my_notebook_directory', JSON.stringify(directoryRegistry));
+        syncDirectorySelectors();
+      }
+    }
+
+    function buildAllDirectoryItems() {
+      const map = new Map();
+
+      directoryRegistry.forEach(d => {
+        if (!d.name) return;
+        const k = `${d.roleLabel}::${d.name.trim().toLowerCase()}`;
+        if (!map.has(k)) {
+          map.set(k, { name: d.name.trim(), roleLabel: d.roleLabel || 'اسم', noteType: d.noteType || 'داخلية' });
+        }
+      });
+
+      notesDatabase.forEach(n => {
+        const labels = getFieldLabelsByType(n.type);
+        if (n.person && n.person.trim()) {
+          const k = `${labels.personLabel}::${n.person.trim().toLowerCase()}`;
+          if (!map.has(k)) {
+            map.set(k, { name: n.person.trim(), roleLabel: labels.personLabel, noteType: n.type });
+          }
+        }
+        if (n.company && n.company.trim()) {
+          const k = `${labels.companyLabel}::${n.company.trim().toLowerCase()}`;
+          if (!map.has(k)) {
+            map.set(k, { name: n.company.trim(), roleLabel: labels.companyLabel, noteType: n.type });
+          }
+        }
+      });
+
+      return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    }
+
+    function syncDirectorySelectors() {
+      const allItems = buildAllDirectoryItems();
+      const filterSelect = document.getElementById('filterEntitySelect');
+      const peopleDatalist = document.getElementById('knownPeopleDatalist');
+      const entitiesDatalist = document.getElementById('knownEntitiesDatalist');
+
+      const prevValue = filterSelect ? filterSelect.value : 'all';
+
+      if (filterSelect) {
+        let html = `<option value="all">الكل (موظف / زبون / شركة / قسم)</option>`;
+        allItems.forEach(item => {
+          const val = `${item.roleLabel}::${item.name}`;
+          html += `<option value="${escapeAttr(val)}">${escapeHtml(item.roleLabel)}: ${escapeHtml(item.name)}</option>`;
+        });
+        filterSelect.innerHTML = html;
+        if (Array.from(filterSelect.options).some(opt => opt.value === prevValue)) {
+          filterSelect.value = prevValue;
+        } else {
+          filterSelect.value = 'all';
+        }
+      }
+
+      if (peopleDatalist) {
+        const peopleNames = Array.from(new Set(allItems.filter(i => i.roleLabel === 'الموظف' || i.roleLabel === 'الزبون').map(i => i.name)));
+        peopleDatalist.innerHTML = peopleNames.map(n => `<option value="${escapeAttr(n)}"></option>`).join('');
+      }
+
+      if (entitiesDatalist) {
+        const entityNames = Array.from(new Set(allItems.filter(i => i.roleLabel === 'القسم' || i.roleLabel === 'الشركة').map(i => i.name)));
+        entitiesDatalist.innerHTML = entityNames.map(n => `<option value="${escapeAttr(n)}"></option>`).join('');
+      }
+    }
 
     // =========================================================================
     // 2. المزامنة اللحظية مع Firebase Realtime Database
@@ -406,8 +576,26 @@
           notesDatabase = [];
         }
         localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        syncDirectorySelectors();
         updateCounts();
         renderReminders();
+        if (activePermission && activePermission.canLog) {
+          renderLog();
+        }
+        if (currentModalTarget) {
+          renderPersonNotesModalContent();
+        }
+      });
+
+      db.ref("notebook_app/directory").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          directoryRegistry = Object.keys(data).map(key => ({ ...data[key], firebaseKey: key }));
+        } else {
+          directoryRegistry = [];
+        }
+        localStorage.setItem('my_notebook_directory', JSON.stringify(directoryRegistry));
+        syncDirectorySelectors();
         if (activePermission && activePermission.canLog) {
           renderLog();
         }
@@ -427,16 +615,6 @@
       });
     }
 
-    function getLocalTodayStr() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset() * 60000;
-      return new Date(now - offset).toISOString().split('T')[0];
-    }
-
-    function setTodayDate() {
-      document.getElementById('noteDate').value = getLocalTodayStr();
-    }
-
     function closeSplash() {
       const splash = document.getElementById('splashScreen');
       if (!splash || splash.style.display === 'none') return;
@@ -450,12 +628,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       setTodayDate();
       setNoteType('داخلية');
+      syncDirectorySelectors();
       initFirebaseListeners();
       updateCounts();
       setTimeout(closeSplash, 2000);
     });
 
-    // التحقق من الرمز عند فتح البرنامج
     function unlockApp() {
       const input = document.getElementById('loginPinInput');
       const errEl = document.getElementById('loginPinError');
@@ -503,9 +681,10 @@
       renderReminders();
     }
 
-    // قفل البرنامج والعودة لشاشة إدخال الرمز
     function lockApp() {
       activePermission = null;
+      currentModalTarget = null;
+      document.getElementById('personNotesModal').classList.add('hidden');
       document.getElementById('reminderPopover').classList.add('hidden');
       document.getElementById('settingsModal').classList.add('hidden');
       document.getElementById('appContent').classList.add('hidden');
@@ -589,7 +768,6 @@
       }
     }
 
-    // إضافة رمز صلاحية إلى Firebase + المحلي
     async function addPermissionCode() {
       const code = document.getElementById('newRoleCode').value.trim();
       if (!code) {
@@ -626,7 +804,6 @@
       document.getElementById('newRoleCode').value = '';
     }
 
-    // إزالة رمز صلاحية من Firebase + المحلي
     async function removePermissionCode(id) {
       if (!confirm('هل تريد إزالة هذا الرمز وصلاحياته؟')) return;
       if (isFirebaseReady && db) {
@@ -748,7 +925,7 @@
           <button type="button" onclick="openNoteInLog('${item.date}')" class="w-full text-right bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/40 rounded-lg p-2.5 transition block">
             <div class="flex items-center justify-between gap-2 mb-1">
               <span class="text-[11px] font-extrabold px-2 py-0.5 rounded border ${statusClass}">${statusLabel} (${item.type})</span>
-              <span class="text-[11px] font-bold text-slate-400">📅 ${item.date}</span>
+              <span class="num-date text-[11px] font-bold text-slate-400">${formatNumericDate(item.date)}</span>
             </div>
             <p class="text-xs sm:text-sm font-bold text-slate-100 line-clamp-2">${firstNote}<span class="text-amber-400 text-xs">${extraCount}</span></p>
             ${metaText}
@@ -761,6 +938,8 @@
       if (!activePermission || !activePermission.canLog) return;
       document.getElementById('reminderPopover').classList.add('hidden');
       document.getElementById('filterDate').value = dateStr;
+      currentLogViewMode = 'all_notes';
+      syncLogViewModeButtons();
       switchTab('log');
     }
 
@@ -784,7 +963,33 @@
         tabLog.classList.remove('hidden');
         btnLog.className = 'py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition';
         btnEntry.className = `py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition ${!activePermission.canEntry ? 'opacity-40' : ''}`;
+        // عند الضغط على السجل يفتح تلقائياً عرض السجل حسب التاريخ، مع بقاء خيار عرض حسب الأسماء متاحاً
+        currentLogViewMode = 'all_notes';
+        syncLogViewModeButtons();
+        syncDirectorySelectors();
         renderLog();
+      }
+    }
+
+    function setLogViewMode(mode) {
+      currentLogViewMode = mode;
+      syncLogViewModeButtons();
+      renderLog();
+    }
+
+    function syncLogViewModeButtons() {
+      const btnPeople = document.getElementById('viewModePeopleBtn');
+      const btnAll = document.getElementById('viewModeAllBtn');
+      const sortBar = document.getElementById('dateSortBar');
+
+      if (currentLogViewMode === 'people') {
+        btnPeople.className = 'py-1.5 px-2 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition';
+        btnAll.className = 'py-1.5 px-2 rounded-lg text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition';
+        sortBar.classList.add('hidden');
+      } else {
+        btnAll.className = 'py-1.5 px-2 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition';
+        btnPeople.className = 'py-1.5 px-2 rounded-lg text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition';
+        sortBar.classList.remove('hidden');
       }
     }
 
@@ -828,10 +1033,9 @@
       container.appendChild(row);
     }
 
-    // حفظ الملاحظة في Firebase Realtime Database + المحلي
     async function saveNoteEntry() {
       if (!activePermission || !activePermission.canEntry) return;
-      const date = document.getElementById('noteDate').value;
+      const date = document.getElementById('noteDate').value || getLocalTodayStr();
       const person = document.getElementById('personName').value.trim();
       const company = document.getElementById('companyName').value.trim();
       const noteInputs = document.querySelectorAll('.note-item-input');
@@ -851,6 +1055,12 @@
       saveBtn.disabled = true;
       saveBtn.textContent = 'جاري الحفظ...';
 
+      const labels = getFieldLabelsByType(currentNoteType);
+      const toRegister = [];
+      if (person) toRegister.push({ name: person, roleLabel: labels.personLabel, noteType: currentNoteType });
+      if (company) toRegister.push({ name: company, roleLabel: labels.companyLabel, noteType: currentNoteType });
+      await registerDirectoryEntries(toRegister);
+
       const id = Date.now();
       const newEntry = {
         id: id,
@@ -868,6 +1078,7 @@
         } else {
           notesDatabase.unshift(newEntry);
           localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+          syncDirectorySelectors();
           updateCounts();
           renderReminders();
         }
@@ -893,6 +1104,10 @@
 
     function updateCounts() {
       document.getElementById('tabLogCount').textContent = notesDatabase.length;
+      const peopleBadge = document.getElementById('peopleCountBadge');
+      if (peopleBadge) {
+        peopleBadge.textContent = buildAllDirectoryItems().length;
+      }
     }
 
     function clearDateFilter() {
@@ -900,7 +1115,6 @@
       renderLog();
     }
 
-    // حذف سجل من Firebase + المحلي
     async function deleteEntry(id) {
       if (!activePermission || !activePermission.canDelete) return;
       if (!confirm('هل تريد حذف هذا السجل نهائياً؟')) return;
@@ -910,31 +1124,312 @@
       } else {
         notesDatabase = notesDatabase.filter(item => item.id !== id);
         localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        syncDirectorySelectors();
         updateCounts();
         renderReminders();
         renderLog();
       }
     }
 
+    function doesNoteMatchEntity(item, selectedEntity) {
+      if (!selectedEntity || selectedEntity === 'all') return true;
+      const [roleLabel, targetName] = selectedEntity.split('::');
+      const normalizedTarget = (targetName || '').trim().toLowerCase();
+      const labels = getFieldLabelsByType(item.type);
+
+      if (roleLabel === labels.personLabel || roleLabel === 'الموظف' || roleLabel === 'الزبون') {
+        return (item.person || '').trim().toLowerCase() === normalizedTarget;
+      }
+      if (roleLabel === labels.companyLabel || roleLabel === 'القسم' || roleLabel === 'الشركة') {
+        return (item.company || '').trim().toLowerCase() === normalizedTarget;
+      }
+      return (
+        (item.person || '').trim().toLowerCase() === normalizedTarget ||
+        (item.company || '').trim().toLowerCase() === normalizedTarget
+      );
+    }
+
+    function openPersonNotesModal(name, roleLabel, noteType) {
+      currentModalTarget = { name, roleLabel, noteType: noteType || 'داخلية' };
+      document.getElementById('modalPersonTitle').textContent = `${roleLabel}: ${name}`;
+      document.getElementById('modalPersonSubtitle').textContent = `فتح وتعديل وإضافة ملاحظات (${currentModalTarget.noteType})`;
+      document.getElementById('modalTodayBadge').textContent = `تاريخ اليوم: ${formatNumericDate(getLocalTodayStr())}`;
+      document.getElementById('modalNewNoteText').value = '';
+      document.getElementById('personNotesModal').classList.remove('hidden');
+      renderPersonNotesModalContent();
+    }
+
+    function closePersonNotesModal() {
+      currentModalTarget = null;
+      document.getElementById('personNotesModal').classList.add('hidden');
+    }
+
+    function getNotesForModalTarget() {
+      if (!currentModalTarget) return [];
+      const targetLower = currentModalTarget.name.trim().toLowerCase();
+      const isCompanyOrDept = currentModalTarget.roleLabel === 'القسم' || currentModalTarget.roleLabel === 'الشركة';
+
+      return notesDatabase
+        .filter(item => {
+          const val = isCompanyOrDept ? (item.company || '') : (item.person || '');
+          return val.trim().toLowerCase() === targetLower;
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id || 0) - (a.id || 0));
+    }
+
+    function renderPersonNotesModalContent() {
+      const bodyEl = document.getElementById('modalNotesBody');
+      if (!bodyEl || !currentModalTarget) return;
+
+      const records = getNotesForModalTarget();
+      if (records.length === 0) {
+        bodyEl.innerHTML = `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-center text-xs sm:text-sm text-slate-400">
+            لا توجد ملاحظات مسجلة لهذا الاسم بعد. أضف أول ملاحظة من الأسفل.
+          </div>
+        `;
+        return;
+      }
+
+      bodyEl.innerHTML = records.map(rec => {
+        const notesList = Array.isArray(rec.notes) ? rec.notes : [];
+        const itemsHtml = notesList.map((txt, idx) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-amber-400">ملاحظة #${idx + 1}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="saveEditedSingleNote(${rec.id}, ${idx})" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">
+                  حفظ التعديل
+                </button>
+                ${activePermission && activePermission.canDelete ? `
+                  <button type="button" onclick="deleteSingleNoteLine(${rec.id}, ${idx})" class="px-2 py-0.5 rounded bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[11px] font-bold border border-red-500/30">
+                    حذف
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <textarea id="editNote_${rec.id}_${idx}" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-sm focus:outline-none focus:border-amber-500">${escapeHtml(txt)}</textarea>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${escapeHtml(rec.type || 'داخلية')}</span>
+              <span class="num-date font-bold text-slate-300">${formatNumericDate(rec.date)}</span>
+            </div>
+            <div class="space-y-2">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveEditedSingleNote(recordId, lineIndex) {
+      const inputEl = document.getElementById(`editNote_${recordId}_${lineIndex}`);
+      if (!inputEl) return;
+      const updatedText = inputEl.value.trim();
+      if (!updatedText) {
+        alert('لا يمكن ترك نص الملاحظة فارغاً.');
+        return;
+      }
+
+      const targetRecord = notesDatabase.find(r => r.id === recordId);
+      if (!targetRecord) return;
+
+      const updatedNotes = [...(targetRecord.notes || [])];
+      updatedNotes[lineIndex] = updatedText;
+
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/notes/${recordId}/notes`).set(updatedNotes);
+      } else {
+        targetRecord.notes = updatedNotes;
+        localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        renderPersonNotesModalContent();
+        renderLog();
+        renderReminders();
+      }
+    }
+
+    async function deleteSingleNoteLine(recordId, lineIndex) {
+      if (!activePermission || !activePermission.canDelete) return;
+      if (!confirm('هل تريد حذف هذه الملاحظة؟')) return;
+
+      const targetRecord = notesDatabase.find(r => r.id === recordId);
+      if (!targetRecord) return;
+
+      const updatedNotes = (targetRecord.notes || []).filter((_, idx) => idx !== lineIndex);
+      if (updatedNotes.length === 0) {
+        if (isFirebaseReady && db) {
+          await db.ref(`notebook_app/notes/${recordId}`).remove();
+        } else {
+          notesDatabase = notesDatabase.filter(r => r.id !== recordId);
+          localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        }
+      } else {
+        if (isFirebaseReady && db) {
+          await db.ref(`notebook_app/notes/${recordId}/notes`).set(updatedNotes);
+        } else {
+          targetRecord.notes = updatedNotes;
+          localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        }
+      }
+
+      renderPersonNotesModalContent();
+      renderLog();
+      renderReminders();
+      updateCounts();
+    }
+
+    async function addNoteToCurrentPerson() {
+      if (!currentModalTarget) return;
+      const textarea = document.getElementById('modalNewNoteText');
+      const noteText = textarea.value.trim();
+      if (!noteText) {
+        alert('يرجى كتابة نص الملاحظة أولاً.');
+        return;
+      }
+
+      const todayStr = getLocalTodayStr();
+      const isCompanyOrDept = currentModalTarget.roleLabel === 'القسم' || currentModalTarget.roleLabel === 'الشركة';
+
+      const id = Date.now();
+      const newEntry = {
+        id: id,
+        type: currentModalTarget.noteType || 'داخلية',
+        date: todayStr,
+        person: isCompanyOrDept ? '' : currentModalTarget.name,
+        company: isCompanyOrDept ? currentModalTarget.name : '',
+        notes: [noteText],
+        createdAt: new Date().toISOString()
+      };
+
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/notes/${id}`).set(newEntry);
+      } else {
+        notesDatabase.unshift(newEntry);
+        localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        updateCounts();
+        renderReminders();
+        renderPersonNotesModalContent();
+        renderLog();
+      }
+
+      textarea.value = '';
+    }
+
     function renderLog() {
       if (!activePermission || !activePermission.canLog) return;
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const selectedEntity = document.getElementById('filterEntitySelect').value;
       const typeFilter = document.getElementById('filterType').value;
       const dateFilter = document.getElementById('filterDate').value;
+      const sortOrder = document.getElementById('dateSortOrder') ? document.getElementById('dateSortOrder').value : 'desc';
       const container = document.getElementById('logListContainer');
 
-      const filtered = notesDatabase.filter(item => {
-        const matchType = typeFilter === 'all' || item.type === typeFilter;
-        const matchDate = !dateFilter || item.date === dateFilter;
-        const allText = [
-          item.person || '',
-          item.company || '',
-          ...(item.notes || [])
-        ].join(' ').toLowerCase();
-        const matchQuery = !query || allText.includes(query);
+      updateCounts();
 
-        return matchType && matchDate && matchQuery;
-      });
+      // وضع عرض حسب الأسماء
+      if (currentLogViewMode === 'people') {
+        const allDirectory = buildAllDirectoryItems();
+
+        const filteredPeople = allDirectory.filter(personItem => {
+          const matchType = typeFilter === 'all' || personItem.noteType === typeFilter;
+          const matchEntity = selectedEntity === 'all' || selectedEntity === `${personItem.roleLabel}::${personItem.name}`;
+          const matchQuery = !query ||
+            personItem.name.toLowerCase().includes(query) ||
+            personItem.roleLabel.toLowerCase().includes(query);
+
+          const isCompanyOrDept = personItem.roleLabel === 'القسم' || personItem.roleLabel === 'الشركة';
+          const relatedNotes = notesDatabase.filter(n => {
+            const fieldVal = isCompanyOrDept ? (n.company || '') : (n.person || '');
+            return fieldVal.trim().toLowerCase() === personItem.name.trim().toLowerCase();
+          });
+
+          const matchDate = !dateFilter || relatedNotes.some(n => n.date === dateFilter);
+          const matchQueryInNotes = !query || matchQuery || relatedNotes.some(n =>
+            (n.notes || []).some(txt => txt.toLowerCase().includes(query))
+          );
+
+          return matchType && matchEntity && matchDate && matchQueryInNotes;
+        });
+
+        if (filteredPeople.length === 0) {
+          container.innerHTML = `
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-slate-400 text-sm">
+              لا توجد أسماء مطابقة في السجل حالياً.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filteredPeople.map(personItem => {
+          const isCompanyOrDept = personItem.roleLabel === 'القسم' || personItem.roleLabel === 'الشركة';
+          const relatedRecords = notesDatabase.filter(n => {
+            const fieldVal = isCompanyOrDept ? (n.company || '') : (n.person || '');
+            return fieldVal.trim().toLowerCase() === personItem.name.trim().toLowerCase();
+          });
+
+          const totalNotesCount = relatedRecords.reduce((sum, r) => sum + ((r.notes && r.notes.length) || 0), 0);
+          const sortedByDate = [...relatedRecords].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          const latestDate = sortedByDate.length > 0 ? formatNumericDate(sortedByDate[0].date) : formatNumericDate(getLocalTodayStr());
+          const latestNotePreview = sortedByDate.length > 0 && sortedByDate[0].notes && sortedByDate[0].notes.length > 0
+            ? sortedByDate[0].notes[0]
+            : 'لا توجد ملاحظات مسجلة بعد — اضغط لفتح أو إضافة ملاحظة';
+
+          return `
+            <div class="bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-xl p-3.5 shadow-md space-y-2 transition">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    ${escapeHtml(personItem.roleLabel)}
+                  </span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(personItem.name)}</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="num-date text-xs font-bold bg-slate-950 text-slate-300 px-2.5 py-1 rounded-md border border-slate-800">
+                    ${latestDate}
+                  </span>
+                  <span class="text-xs font-bold bg-slate-800 text-amber-400 px-2.5 py-1 rounded-md">
+                    ${totalNotesCount} ملاحظة
+                  </span>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-300 line-clamp-2 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
+                ${escapeHtml(latestNotePreview)}
+              </p>
+
+              <div class="flex items-center justify-end gap-2 pt-0.5">
+                <button type="button" onclick="openPersonNotesModal('${escapeAttr(personItem.name)}', '${escapeAttr(personItem.roleLabel)}', '${escapeAttr(personItem.noteType)}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+                  فتح / تعديل / إضافة ملاحظة
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      // الوضع الافتراضي: عرض السجل حسب التاريخ الرقمي
+      const filtered = notesDatabase
+        .filter(item => {
+          const matchType = typeFilter === 'all' || item.type === typeFilter;
+          const matchDate = !dateFilter || item.date === dateFilter;
+          const matchEntity = doesNoteMatchEntity(item, selectedEntity);
+          const allText = [
+            item.person || '',
+            item.company || '',
+            ...(item.notes || [])
+          ].join(' ').toLowerCase();
+          const matchQuery = !query || allText.includes(query);
+
+          return matchType && matchDate && matchEntity && matchQuery;
+        })
+        .sort((a, b) => {
+          const cmp = (a.date || '').localeCompare(b.date || '');
+          if (cmp !== 0) return sortOrder === 'asc' ? cmp : -cmp;
+          return sortOrder === 'asc' ? ((a.id || 0) - (b.id || 0)) : ((b.id || 0) - (a.id || 0));
+        });
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -959,6 +1454,9 @@
           </li>
         `).join('');
 
+        const targetName = item.person || item.company || '';
+        const targetRole = item.person ? labels.personLabel : (item.company ? labels.companyLabel : '');
+
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-md space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
@@ -966,15 +1464,22 @@
                 <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold border ${badgeStyle}">
                   ملاحظة ${item.type}
                 </span>
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-800 text-slate-300">
-                  📅 ${item.date || 'بدون تاريخ'}
+                <span class="num-date px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-800 text-slate-200">
+                  ${formatNumericDate(item.date)}
                 </span>
               </div>
-              ${activePermission.canDelete ? `
-                <button type="button" onclick="deleteEntry(${item.id})" class="text-xs px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-bold transition">
-                  حذف
-                </button>
-              ` : ''}
+              <div class="flex items-center gap-1.5">
+                ${targetName ? `
+                  <button type="button" onclick="openPersonNotesModal('${escapeAttr(targetName)}', '${escapeAttr(targetRole)}', '${escapeAttr(item.type)}')" class="text-xs px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold transition">
+                    تعديل / إضافة
+                  </button>
+                ` : ''}
+                ${activePermission.canDelete ? `
+                  <button type="button" onclick="deleteEntry(${item.id})" class="text-xs px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-bold transition">
+                    حذف
+                  </button>
+                ` : ''}
+              </div>
             </div>
 
             ${(item.person || item.company) ? `
@@ -994,8 +1499,12 @@
 
     function escapeHtml(text) {
       const div = document.createElement('div');
-      div.textContent = text;
+      div.textContent = text == null ? '' : String(text);
       return div.innerHTML;
+    }
+
+    function escapeAttr(text) {
+      return escapeHtml(text).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
     }
   </script>
 </body>
