@@ -1,1342 +1,1002 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" class="scroll-smooth">
+=<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="dynamic-seo-title">معامل القالب للكونكريت.. أساس الجودة في عالم البناء</title>
-  <meta id="dynamic-seo-desc" name="description" content="المنصة المؤسسية لمعامل القالب للكونكريت لإنتاج وتجهيز الخرسانة الجاهزة والمشاريع الإنشائية الكبرى." />
-
+  <title>دفتر الملاحظات</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              slate: '#444A50',
-              slateDeep: '#111417',
-              slateSurface: '#181C20',
-              teal: '#127A7E',
-              tealBright: '#179499'
-            }
-          },
-          fontFamily: {
-            ar: ['Cairo', 'Tajawal', 'sans-serif'],
-            en: ['Plus Jakarta Sans', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- مكتبات Firebase SDK (App + Realtime Database + Analytics) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 
   <style>
-    :root {
-      --bg-primary: #111417;
-      --accent-teal: #127A7E;
-      --accent-slate: #444A50;
-    }
     body {
-      background-color: var(--bg-primary);
-      color: #F3F5F7;
-      overflow-x: hidden;
+      font-family: 'Cairo', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
     }
-    html[dir="rtl"] body { font-family: 'Cairo', 'Tajawal', sans-serif; }
-    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
-
-    .glass-panel {
-      background: rgba(20, 24, 29, 0.9);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    @keyframes floatPen {
+      0%, 100% { transform: translateY(0) rotate(-12deg); }
+      50% { transform: translateY(-8px) rotate(-6deg); }
     }
-
-    .edit-mode-active [data-cms-editable] {
-      outline: 2px dashed rgba(55, 181, 186, 0.65);
-      outline-offset: 3px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: outline-color 0.2s ease, background-color 0.2s ease;
+    .pen-anim {
+      animation: floatPen 1.8s ease-in-out infinite;
     }
-    .edit-mode-active [data-cms-editable]:hover {
-      outline: 2px solid #37B5BA;
-      background-color: rgba(18, 122, 126, 0.14);
+    .fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake-anim {
+      animation: shake 0.3s ease-in-out;
     }
   </style>
 </head>
-<body class="bg-[#111417] text-[#F3F5F7] antialiased selection:bg-[#127A7E] selection:text-white">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 start-5 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <!-- 1. شاشة البداية: دفتر ملاحظات وعليه قلم -->
+  <div id="splashScreen" onclick="closeSplash()" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6 cursor-pointer select-none">
+    <div class="relative bg-amber-100 text-slate-900 w-56 sm:w-72 h-72 sm:h-80 rounded-r-2xl rounded-l-md shadow-2xl border-r-8 border-amber-600 p-5 sm:p-6 flex flex-col justify-between">
+      <div class="absolute -right-3 top-6 bottom-6 flex flex-col justify-around">
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+        <span class="w-5 h-2 bg-slate-600 rounded-full block"></span>
+      </div>
+      <div class="space-y-4 mt-3">
+        <div class="h-1 bg-amber-300/80 rounded w-3/4"></div>
+        <div class="h-1 bg-amber-300/80 rounded w-full"></div>
+        <div class="h-1 bg-amber-300/80 rounded w-5/6"></div>
+        <div class="h-1 bg-amber-300/80 rounded w-full"></div>
+        <div class="h-1 bg-amber-300/80 rounded w-2/3"></div>
+      </div>
+      <div class="text-center">
+        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-800">دفتر الملاحظات</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">اضغط للمتابعة</p>
+      </div>
+      <div class="pen-anim absolute -top-5 -left-4 sm:-top-6 sm:-left-6 bg-amber-500 text-slate-950 p-3 sm:p-4 rounded-2xl shadow-xl border-2 border-amber-300">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          <path d="m15 5 4 4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
 
-  <!-- Top Always-Visible Tabs Header -->
-  <header id="main-header" class="sticky top-0 z-50 glass-panel">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 lg:h-20 gap-2">
-        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-start group cursor-pointer shrink-0">
-          <div id="header-logo-box" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-md"></div>
-          <div class="hidden sm:block">
-            <div id="header-brand-name" class="font-extrabold text-sm lg:text-base text-white leading-tight">معامل القالب للكونكريت</div>
-            <div id="header-brand-sub" class="text-[10px] font-bold text-[#37B5BA] tracking-wide">AL-QALAB CONCRETE</div>
-          </div>
+  <!-- 2. شاشة الحماية: إدخل الرمز (تظهر مباشرة بعد شاشة الدفتر) -->
+  <div id="lockScreen" class="fixed inset-0 z-40 bg-slate-950 flex flex-col items-center justify-center p-4">
+    <div id="lockCard" class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-5 text-center">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+
+      <div>
+        <h2 class="text-xl font-extrabold text-white">أدخل الرمز</h2>
+        <p class="text-xs text-slate-400 mt-1">أدخل رمز الدخول للمتابعة إلى دفتر الملاحظات</p>
+      </div>
+
+      <div class="space-y-3">
+        <input type="password" id="loginPinInput" inputmode="numeric" maxlength="16" placeholder="••••" onkeydown="if(event.key==='Enter') unlockApp()" class="w-full h-12 bg-slate-950 border border-slate-700 rounded-xl px-4 text-center text-white text-2xl font-extrabold tracking-[0.35em] focus:outline-none focus:border-amber-500" />
+        <p id="loginPinError" class="hidden text-xs font-bold text-red-400">الرمز غير صحيح، حاول مرة أخرى</p>
+        <button type="button" onclick="unlockApp()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-base shadow-lg transition">
+          دخول
         </button>
+      </div>
+    </div>
+  </div>
 
-        <nav id="top-tabs-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1 max-w-full"></nav>
+  <!-- 3. واجهة التطبيق الرئيسية (مخفية ومحمية حتى إدخال الرمز الصحيح) -->
+  <div id="appContent" class="hidden min-h-screen flex flex-col">
 
+    <!-- الهيدر العلوي المضغوط -->
+    <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-2 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
+        
+        <!-- العنوان المصغر + مؤشر اتصال Firebase -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openQuoteModal()" class="hidden md:inline-flex items-center px-3.5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold text-xs transition cursor-pointer">
-            <span id="nav-quote-btn">طلب عرض سعر</span>
-          </button>
-
-          <button onclick="toggleLanguage()" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 transition cursor-pointer">
-            <span id="lang-toggle-label">EN</span>
-          </button>
-
-          <button id="cms-toggle-btn" onclick="handleCmsHeaderButton()" class="px-3 py-2 rounded-xl bg-[#444A50] hover:bg-[#555C63] border border-white/15 text-xs font-bold text-white transition flex items-center gap-1.5 cursor-pointer">
-            <svg class="w-4 h-4 text-[#37B5BA]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          <div class="relative bg-amber-500/20 text-amber-400 p-1.5 rounded-lg border border-amber-500/30">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
             </svg>
-            <span id="nav-cms-btn">لوحة التحكم</span>
+            <span id="fbStatusDot" title="حالة الاتصال بقاعدة البيانات" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-slate-900"></span>
+          </div>
+          <h1 class="text-sm sm:text-lg font-extrabold text-white hidden sm:block">الملاحظات</h1>
+        </div>
+
+        <!-- التبويبات مدمجة في المنتصف -->
+        <div class="flex-1 grid grid-cols-2 gap-1.5 max-w-md">
+          <button id="tabBtnEntry" type="button" onclick="switchTab('entry')" class="py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition">
+            إدخال ملاحظة
+          </button>
+          <button id="tabBtnLog" type="button" onclick="switchTab('log')" class="py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            السجل (<span id="tabLogCount">0</span>)
           </button>
         </div>
-      </div>
-    </div>
-  </header>
 
-  <!-- Live Control Panel Bar -->
-  <div id="live-admin-bar" class="hidden sticky top-16 lg:top-20 z-40 bg-[#122024]/95 backdrop-blur-md border-b border-[#37B5BA]/30 px-4 py-2.5 shadow-lg">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="px-2.5 py-1 rounded-lg bg-[#127A7E] text-white font-extrabold">
-          وضع التعديل المباشر نشط
-        </span>
-        <span id="active-user-badge" class="px-2 py-1 rounded-lg bg-white/10 text-[#37B5BA] font-bold"></span>
-        <span id="gh-status-badge" class="px-2 py-1 rounded-lg bg-white/5 text-slate-300 font-bold">GitHub: غير متصل</span>
-      </div>
+        <!-- أزرار الجرس والضبط والقفل بجانب بعض -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- علامة الجرس والقائمة المنبثقة -->
+          <div class="relative" id="bellWrapper">
+            <button id="bellBtn" type="button" onclick="toggleReminderPopover(event)" aria-label="تنبيهات الملاحظات القادمة" class="relative p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-amber-400 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span id="bellBadge" class="hidden absolute -top-1 -left-1 bg-red-600 text-white text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow">0</span>
+            </button>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openFullSectionsDrawer()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer">
-          إدارة الأقسام والمستخدمين و GitHub
-        </button>
-        <button onclick="publishChangesNow(true)" class="px-3.5 py-1.5 rounded-lg bg-[#179499] hover:bg-[#1FB0B6] text-white font-extrabold cursor-pointer">
-          حفظ ونشر التعديلات
-        </button>
-        <button onclick="logoutCms()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold cursor-pointer">
-          خروج
-        </button>
+            <!-- القائمة المنبثقة -->
+            <div id="reminderPopover" class="hidden fixed sm:absolute left-2.5 right-2.5 sm:right-auto sm:left-0 top-12 sm:top-full mt-1.5 w-auto sm:w-96 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-40 overflow-hidden">
+              <div class="px-3.5 py-2 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-white">تنبيهات الملاحظات القادمة</h3>
+                </div>
+                <span id="popoverCountText" class="text-xs font-bold text-amber-400">0 تنبيه</span>
+              </div>
+              <div id="reminderList" class="max-h-80 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- علامة الضبط بجانب الجرس -->
+          <button id="settingsBtn" type="button" onclick="openSettingsModal()" aria-label="ضبط الصلاحيات" title="ضبط الصلاحيات" class="relative p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 hover:text-amber-400 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+
+          <!-- زر قفل البرنامج -->
+          <button type="button" onclick="lockApp()" aria-label="قفل البرنامج" title="قفل البرنامج" class="p-2 rounded-lg bg-slate-800 hover:bg-red-500/20 active:scale-95 border border-slate-700 text-slate-300 hover:text-red-400 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </button>
+        </div>
+
       </div>
-    </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col">
+
+      <!-- التبويب الأول: إدخال ملاحظة -->
+      <section id="tabEntry" class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-xl space-y-2.5 flex-1 flex flex-col">
+        
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnInternal" onclick="setNoteType('داخلية')" class="py-2 px-2.5 rounded-lg font-extrabold text-xs sm:text-sm border-2 border-amber-500 bg-amber-500/20 text-amber-300 transition">
+            ملاحظة داخلية
+          </button>
+          <button type="button" id="btnExternal" onclick="setNoteType('خارجية')" class="py-2 px-2.5 rounded-lg font-extrabold text-xs sm:text-sm border-2 border-slate-700 bg-slate-800 text-slate-400 hover:border-slate-600 transition">
+            ملاحظة خارجية
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <div>
+            <label for="noteDate" class="block text-xs font-bold text-slate-400 mb-0.5">تاريخ الملاحظة</label>
+            <input type="date" id="noteDate" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base font-bold focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label for="personName" class="block text-xs font-bold text-slate-400 mb-0.5">
+              <span id="personLabelText">اسم الموظف</span> <span class="text-[11px] text-slate-500 font-normal">(اختياري)</span>
+            </label>
+            <input type="text" id="personName" placeholder="اكتب اسم الموظف..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label for="companyName" class="block text-xs font-bold text-slate-400 mb-0.5">
+              <span id="companyLabelText">القسم</span> <span class="text-[11px] text-slate-500 font-normal">(اختياري)</span>
+            </label>
+            <input type="text" id="companyName" placeholder="اكتب اسم القسم..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg px-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <div class="flex-1 flex flex-col pt-0.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="block text-xs font-bold text-slate-400">الملاحظات</label>
+            <button type="button" onclick="addNoteField()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-400 px-2.5 py-1 rounded-md border border-slate-700 transition">
+              + إضافة ملاحظة أخرى
+            </button>
+          </div>
+          <div id="notesListContainer" class="space-y-2 flex-1">
+            <div class="flex gap-1.5 items-start">
+              <textarea rows="4" placeholder="اكتب الملاحظة هنا..." class="note-item-input w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-base leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button type="button" id="saveNoteBtn" onclick="saveNoteEntry()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-base shadow-lg transition">
+            إدخال وحفظ الملاحظة
+          </button>
+        </div>
+
+        <div id="saveToast" class="hidden text-center py-2 px-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs sm:text-sm">
+          تم حفظ الملاحظة ومزامنتها بنجاح!
+        </div>
+      </section>
+
+      <!-- التبويب الثاني: السجل -->
+      <section id="tabLog" class="hidden space-y-2.5">
+        
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 sm:p-3 shadow-xl space-y-2">
+          <div class="relative">
+            <input type="text" id="searchInput" oninput="renderLog()" placeholder="بحث بالموظف، القسم، الزبون، الشركة، أو أي كلمة..." class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg pr-9 pl-3 text-white text-sm sm:text-base focus:outline-none focus:border-amber-500" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 absolute right-3 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="filterType" onchange="renderLog()" aria-label="فلترة حسب النوع" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2.5 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500">
+              <option value="all">الكل (داخلية/خارجية)</option>
+              <option value="داخلية">داخلية فقط</option>
+              <option value="خارجية">خارجية فقط</option>
+            </select>
+
+            <div class="flex items-center gap-1">
+              <input type="date" id="filterDate" onchange="renderLog()" aria-label="فلترة حسب التاريخ" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500" />
+              <button type="button" onclick="clearDateFilter()" title="إظهار كل التواريخ" class="h-9 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold shrink-0 border border-slate-700">
+                الكل
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="logListContainer" class="space-y-2.5"></div>
+      </section>
+
+    </main>
   </div>
 
-  <!-- Main Public Website Content -->
-  <main id="app-content" class="min-h-[75vh]"></main>
-
-  <!-- Footer -->
-  <footer class="bg-[#0D1013] border-t border-white/10 py-10 mt-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-      <div class="flex items-center gap-3">
-        <div id="footer-logo-box" class="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0"></div>
-        <span id="footer-brand-name" class="font-bold text-white">معامل القالب للكونكريت</span>
-      </div>
-      <div id="footer-copyright">© معامل القالب للكونكريت. جميع الحقوق محفوظة.</div>
-    </div>
-  </footer>
-
-  <!-- Login Modal -->
-  <div id="cms-login-modal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div id="login-modal-logo" class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center"></div>
-          <h2 id="login-modal-title" class="text-base font-extrabold text-white">دخول لوحة التحكم</h2>
-        </div>
-        <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
+  <!-- نافذة الضبط والصلاحيات (رمز الأدمن 1965 فقط بدون أسماء) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      
+      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-extrabold text-white">إدارة الصلاحيات والرموز</h2>
+        <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
       </div>
 
-      <form onsubmit="handleCmsLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">اسم المستخدم</label>
-          <input type="text" id="cms-login-user" value="admin" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-sm focus:outline-none focus:border-[#127A7E]" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">رمز الدخول</label>
-          <input type="password" id="cms-login-pass" value="admin1993" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-sm focus:outline-none focus:border-[#127A7E]" />
-        </div>
-        <p id="cms-login-error" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-extrabold text-sm transition cursor-pointer">
-          دخول إلى الموقع والتعديل
+      <!-- خطوة 1: إدخال رمز الأدمن -->
+      <div id="adminAuthBox" class="p-4 space-y-3">
+        <label for="adminPinInput" class="block text-xs sm:text-sm font-bold text-slate-300">أدخل رمز الأدمن</label>
+        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl px-4 text-center text-white text-lg font-extrabold tracking-widest focus:outline-none focus:border-amber-500" />
+        <p id="adminPinError" class="hidden text-xs font-bold text-red-400 text-center">الرمز غير صحيح</p>
+        <button type="button" onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+          دخول
         </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Inline Element Editor Modal -->
-  <div id="element-editor-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 id="elem-modal-title" class="text-base font-extrabold text-white">تعديل العنصر</h3>
-        <button type="button" onclick="closeElementEditor()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
 
-      <div id="elem-text-fields" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">النص (عربي)</label>
-          <textarea id="elem-val-ar" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-sm"></textarea>
+      <!-- خطوة 2: لوحة إضافة وإزالة الصلاحيات -->
+      <div id="permissionsPanel" class="hidden p-4 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
+        
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="text-xs font-extrabold text-amber-400">إضافة رمز صلاحية</div>
+          <input type="text" id="newRoleCode" maxlength="16" placeholder="اكتب الرمز فقط (مثلاً 2026)" class="w-full h-10 bg-slate-900 border border-slate-700 rounded-lg px-3 text-white text-sm font-bold focus:outline-none focus:border-amber-500" />
+          
+          <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-300 pt-1">
+            <label class="flex items-center gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="permEntry" checked class="accent-amber-500 w-4 h-4" />
+              <span>إدخال ملاحظة</span>
+            </label>
+            <label class="flex items-center gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="permLog" checked class="accent-amber-500 w-4 h-4" />
+              <span>عرض السجل</span>
+            </label>
+            <label class="flex items-center gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="permDelete" class="accent-amber-500 w-4 h-4" />
+              <span>حذف السجلات</span>
+            </label>
+            <label class="flex items-center gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="permBell" checked class="accent-amber-500 w-4 h-4" />
+              <span>تنبيهات الجرس</span>
+            </label>
+          </div>
+
+          <button type="button" onclick="addPermissionCode()" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+            + إضافة الصلاحية
+          </button>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">النص (إنجليزي)</label>
-          <textarea id="elem-val-en" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-sm"></textarea>
+
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-300">الرموز والصلاحيات المضافة</div>
+          <div id="permissionsListContainer" class="space-y-2"></div>
         </div>
+
       </div>
 
-      <div id="elem-image-fields" class="hidden space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">رابط الصورة أو مسارها في المستودع</label>
-          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" onchange="updateElementImgPreview(this.value)" placeholder="https://... أو uploads/photo.jpg" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <label class="px-4 py-2 rounded-xl bg-[#127A7E]/25 hover:bg-[#127A7E]/40 border border-[#127A7E]/50 text-[#37B5BA] text-xs font-bold cursor-pointer">
-            اختيار صورة ورفعها إلى GitHub
-            <input type="file" accept="image/*" class="hidden" onchange="handleElementFilePick(event)" />
-          </label>
-          <span id="elem-upload-status" class="text-[11px] text-slate-300"></span>
-        </div>
-        <div class="h-44 rounded-xl overflow-hidden bg-[#111519] border border-white/10 flex items-center justify-center">
-          <img id="elem-img-preview" src="" alt="Preview" class="w-full h-full object-cover" />
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeElementEditor()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300 cursor-pointer">إلغاء</button>
-        <button type="button" id="elem-save-btn" onclick="saveElementEditor()" class="px-5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-extrabold text-white cursor-pointer">حفظ التعديل</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Full Sections Drawer Modal -->
-  <div id="sections-drawer-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-3xl bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 my-8 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات والمستخدمين و GitHub</h3>
-        <button type="button" onclick="closeFullSectionsDrawer()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
-      </div>
-
-      <div class="flex flex-wrap gap-2">
-        <button onclick="switchDrawerTab('projects')" id="dtab-projects" class="px-3.5 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">المشاريع</button>
-        <button onclick="switchDrawerTab('services')" id="dtab-services" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">الخدمات</button>
-        <button onclick="switchDrawerTab('products')" id="dtab-products" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المنتجات</button>
-        <button onclick="switchDrawerTab('tabs')" id="dtab-tabs" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">التبويبات</button>
-        <button onclick="switchDrawerTab('users')" id="dtab-users" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المسؤولون والمستخدمون</button>
-        <button onclick="switchDrawerTab('github')" id="dtab-github" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">ربط GitHub API</button>
-        <button onclick="switchDrawerTab('auth')" id="dtab-auth" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">رمز الدخول</button>
-      </div>
-
-      <div id="drawer-content-area" class="space-y-4"></div>
-    </div>
-  </div>
-
-  <!-- Quote Modal -->
-  <div id="quote-modal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">طلب عرض سعر</h3>
-        <button type="button" onclick="closeQuoteModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
-      </div>
-      <form onsubmit="submitQuote(event)" class="space-y-3">
-        <input type="text" id="q-name" required placeholder="الاسم الكامل / الشركة" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-sm" />
-        <input type="text" id="q-phone" required placeholder="رقم الهاتف" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-sm" />
-        <input type="text" id="q-details" placeholder="نوع الخرسانة / الكمية / الموقع" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-sm" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-extrabold text-sm cursor-pointer">إرسال الطلب</button>
-      </form>
     </div>
   </div>
 
   <script>
-    const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-        <rect width="800" height="500" fill="#111519"/>
-        <text x="400" y="250" fill="#37B5BA" font-family="sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle">AL-QALAB CONCRETE</text>
-      </svg>`
-    );
+    // =========================================================================
+    // 1. إعدادات الاتصال بقاعدة بيانات Firebase (مشروع: sabahnote-94d4e)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCglZgB3fP0GKKi1-_0jRukXlQeJaZVdLU",
+      authDomain: "sabahnote-94d4e.firebaseapp.com",
+      databaseURL: "https://sabahnote-94d4e-default-rtdb.firebaseio.com",
+      projectId: "sabahnote-94d4e",
+      storageBucket: "sabahnote-94d4e.firebasestorage.app",
+      messagingSenderId: "317876067945",
+      appId: "1:317876067945:web:b13a05b1ade08637fe4cf8",
+      measurementId: "G-LMZPV3XELL"
+    };
 
-    function getOfficialLogoSVG(className = 'w-full h-full') {
-      return `
-        <svg viewBox="0 0 500 620" class="${className}" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="250,245 316,283 316,359 250,397 184,359 184,283" fill="#127A7E" />
-          <path fill="#444A50" fill-rule="evenodd" d="M 250 78 L 432 183 L 432 238 L 388 263 L 388 208 L 250 128 L 112 208 L 112 434 L 202 486 L 180 524 L 68 459 L 68 183 Z" />
-          <polygon points="418,224 434,233 434,251 418,260 402,251 402,233" fill="#444A50" />
-          <polygon points="396,268 416,280 416,303 396,315 376,303 376,280" fill="#444A50" />
-          <polygon points="214,476 234,488 234,511 214,523 194,511 194,488" fill="#444A50" />
-          <polygon points="334,462 356,475 356,500 334,513 312,500 312,475" fill="#444A50" />
-          <polygon points="274,492 294,504 294,527 274,539 254,527 254,504" fill="#444A50" />
-        </svg>
-      `;
+    let app = null;
+    let db = null;
+    let analytics = null;
+    let isFirebaseReady = false;
+
+    try {
+      app = firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      isFirebaseReady = true;
+      if (typeof firebase.analytics === 'function' && window.location.protocol !== 'file:') {
+        analytics = firebase.analytics();
+      }
+    } catch (err) {
+      console.error("Firebase Init Error:", err);
     }
 
-    const KEY_DATA = 'alqalab_site_data_v7';
-    const KEY_AUTH = 'alqalab_site_auth_v7';
-    const KEY_USERS = 'alqalab_site_users_v7';
-    const KEY_SESSION = 'alqalab_site_logged_in_v7';
-    const KEY_CURRENT_USER = 'alqalab_site_current_user_v7';
-    const KEY_GH_CONFIG = 'alqalab_github_config_v7';
+    const ADMIN_PIN = '1965';
+    let currentNoteType = 'داخلية';
+    let notesDatabase = JSON.parse(localStorage.getItem('my_notebook_notes') || '[]');
+    let staffPermissions = JSON.parse(localStorage.getItem('my_notebook_permissions') || '[]');
+    let activePermission = null;
 
-    const DEFAULT_DATA = {
-      brandNameAr: 'معامل القالب للكونكريت',
-      brandNameEn: 'Al-Qalab Concrete',
-      subNameEn: 'AL-QALAB CONCRETE PLANTS',
-      customLogo: '',
-      tabs: [
-        { id: 'home', labelAr: 'الرئيسية', labelEn: 'Home', visible: true },
-        { id: 'about', labelAr: 'من نحن', labelEn: 'About', visible: true },
-        { id: 'services', labelAr: 'خدماتنا', labelEn: 'Services', visible: true },
-        { id: 'products', labelAr: 'منتجاتنا', labelEn: 'Products', visible: true },
-        { id: 'projects', labelAr: 'مشاريعنا', labelEn: 'Projects', visible: true },
-        { id: 'equipment', labelAr: 'المعدات', labelEn: 'Equipment', visible: true },
-        { id: 'quality', labelAr: 'الجودة', labelEn: 'Quality', visible: true },
-        { id: 'contact', labelAr: 'اتصل بنا', labelEn: 'Contact', visible: true }
-      ],
-      home: {
-        headlineAr: 'معامل القالب للكونكريت.. أساس الجودة في عالم البناء',
-        headlineEn: 'Al-Qalab Concrete Plants.. Foundation of Quality in Construction',
-        introAr: 'منظومة متكاملة لإنتاج وتجهيز ونقل وضخ الخرسانة الجاهزة وفق المعايير الهندسية المعتمدة لخدمة شركات المقاولات والمشاريع الإنشائية الكبرى.',
-        introEn: 'Integrated batching, supply, transport, and pumping of ready-mix concrete for major construction projects.',
-        heroImage: '23.jpg'
-      },
-      about: {
-        overviewAr: 'تُعنى معامل القالب للكونكريت بتوفير حلول الخرسانة الجاهزة الموثوقة والمطابقة للمواصفات الهندسية مع دقة الخلط والالتزام بالمواعيد.',
-        overviewEn: 'Al-Qalab Concrete Plants deliver standard-compliant ready-mix concrete with batch accuracy and schedule reliability.',
-        visionAr: 'الريادة في إنتاج وتجهيز الخرسانة الجاهزة بجودة هندسية عالية.',
-        visionEn: 'Leadership in ready-mix concrete production with high engineering quality.'
-      },
-      services: [
-        { id: 's1', titleAr: 'إنتاج الخرسانة الجاهزة', titleEn: 'Ready-Mix Concrete', descAr: 'خلط محوسب دقيق لأنواع وتصنيفات متعددة من الخرسانة الجاهزة.', descEn: 'Computer-controlled batching of multiple concrete grades.', image: '23.jpg' },
-        { id: 's2', titleAr: 'نقل وضخ الخرسانة', titleEn: 'Transport & Pumping', descAr: 'أسطول خلاطات ومضخات لتوصيل وضخ الخرسانة إلى مواقع العمل.', descEn: 'Transit mixers and pumps for job site placement.', image: '23.jpg' },
-        { id: 's3', titleAr: 'تجهيز المشاريع الكبرى', titleEn: 'Major Projects Supply', descAr: 'خطط توريد منتظمة للأساسات والمنشآت والبنى التحتية.', descEn: 'Scheduled supply for foundations and infrastructure.', image: '23.jpg' }
-      ],
-      products: [
-        { id: 'p1', nameAr: 'خرسانة الأساسات والمنشآت', nameEn: 'Structural Concrete', strength: '25 - 30 MPa', slump: '100 - 150 mm', descAr: 'مناسبة للأساسات والأعمدة والأسقف وفق المواصفات الهندسية.', descEn: 'Suitable for foundations, columns, and slabs.', image: '23.jpg' },
-        { id: 'p2', nameAr: 'خرسانة عالية المقاومة', nameEn: 'High-Strength Concrete', strength: '35 - 50 MPa', slump: '120 - 180 mm', descAr: 'مصممة للمشاريع الإنشائية الكبرى والعناصر ذات الأحمال العالية.', descEn: 'Designed for major projects and high loads.', image: '23.jpg' }
-      ],
-      projects: [],
-      equipment: [
-        { id: 'e1', titleAr: 'خطوط الإنتاج المحوسبة', titleEn: 'Batching Lines', descAr: 'أنظمة خلط وموازين إلكترونية لدقة نسب الخلطة.', descEn: 'Electronic weighing and batching lines.', image: '23.jpg' },
-        { id: 'e2', titleAr: 'الخلاطات والمضخات', titleEn: 'Mixers & Pumps', descAr: 'معدات نقل وضخ جاهزة لخدمة المواقع الإنشائية.', descEn: 'Transit mixers and concrete pumps.', image: '23.jpg' }
-      ],
-      quality: {
-        labAr: 'فحوصات مخبرية مستمرة للركام والأسمنت والمكعبات الخرسانية لضمان المطابقة.',
-        labEn: 'Continuous lab testing of aggregates, cement, and concrete specimens.',
-        safetyAr: 'تطبيق إجراءات السلامة المهنية في المعامل والآليات ومواقع الصب.',
-        safetyEn: 'Occupational safety enforced across plants, fleet, and pour sites.'
-      },
-      contact: {
-        addressAr: 'معامل القالب للكونكريت — كربلاء / المواقع التشغيلية',
-        addressEn: 'Al-Qalab Concrete Plants — Karbala',
-        phone: '+964 000 000 0000',
-        email: 'info@alqalab-concrete.example'
+    // =========================================================================
+    // 2. المزامنة اللحظية مع Firebase Realtime Database
+    // =========================================================================
+    function initFirebaseListeners() {
+      const statusDot = document.getElementById('fbStatusDot');
+      if (!isFirebaseReady || !db) {
+        if (statusDot) {
+          statusDot.className = "absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-slate-900";
+          statusDot.title = "وضع محلي";
+        }
+        return;
       }
-    };
 
-    let siteData = null;
-    let authCreds = { username: 'admin', password: 'admin1993' };
-    let usersList = [
-      { id: 'u-main', name: 'المدير العام', username: 'admin', password: 'admin1993', role: 'مسؤول' }
-    ];
-    let ghConfig = {
-      enabled: false,
-      owner: '',
-      repo: '',
-      branch: 'main',
-      folder: 'uploads',
-      dataFile: 'cms-data.json',
-      token: ''
-    };
-    let isLoggedIn = false;
-    let currentUser = null;
-    let currentLang = 'ar';
-    let currentTab = 'home';
-    let pendingEdit = null;
-    let pendingUploadFile = null;
-    let pendingPreviewDataUrl = '';
-    let activeDrawerTab = 'projects';
+      db.ref(".info/connected").on("value", (snap) => {
+        if (!statusDot) return;
+        if (snap.val() === true) {
+          statusDot.className = "absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-900";
+          statusDot.title = "متصل بقاعدة بيانات Firebase (sabahnote-94d4e)";
+        } else {
+          statusDot.className = "absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-slate-900";
+          statusDot.title = "غير متصل بالإنترنت";
+        }
+      });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeElementEditor();
-        closeFullSectionsDrawer();
-        closeLoginModal();
-        closeQuoteModal();
+      db.ref("notebook_app/notes").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          notesDatabase = Object.keys(data)
+            .map(key => ({ ...data[key], firebaseKey: key }))
+            .sort((a, b) => (b.id || 0) - (a.id || 0));
+        } else {
+          notesDatabase = [];
+        }
+        localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        updateCounts();
+        renderReminders();
+        if (activePermission && activePermission.canLog) {
+          renderLog();
+        }
+      });
+
+      db.ref("notebook_app/permissions").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          staffPermissions = Object.keys(data)
+            .map(key => ({ ...data[key], firebaseKey: key }))
+            .sort((a, b) => (b.id || 0) - (a.id || 0));
+        } else {
+          staffPermissions = [];
+        }
+        localStorage.setItem('my_notebook_permissions', JSON.stringify(staffPermissions));
+        renderPermissionsList();
+      });
+    }
+
+    function getLocalTodayStr() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function setTodayDate() {
+      document.getElementById('noteDate').value = getLocalTodayStr();
+    }
+
+    function closeSplash() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash || splash.style.display === 'none') return;
+      splash.classList.add('fade-out');
+      setTimeout(() => {
+        splash.style.display = 'none';
+        document.getElementById('loginPinInput').focus();
+      }, 600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTodayDate();
+      setNoteType('داخلية');
+      initFirebaseListeners();
+      updateCounts();
+      setTimeout(closeSplash, 2000);
+    });
+
+    // التحقق من الرمز عند فتح البرنامج
+    function unlockApp() {
+      const input = document.getElementById('loginPinInput');
+      const errEl = document.getElementById('loginPinError');
+      const card = document.getElementById('lockCard');
+      const enteredCode = input.value.trim();
+
+      if (enteredCode === ADMIN_PIN) {
+        activePermission = {
+          isAdmin: true,
+          code: ADMIN_PIN,
+          canEntry: true,
+          canLog: true,
+          canDelete: true,
+          canBell: true
+        };
+      } else {
+        const matchedStaff = staffPermissions.find(p => p.code === enteredCode);
+        if (matchedStaff) {
+          activePermission = {
+            isAdmin: false,
+            code: matchedStaff.code,
+            canEntry: matchedStaff.canEntry,
+            canLog: matchedStaff.canLog,
+            canDelete: matchedStaff.canDelete,
+            canBell: matchedStaff.canBell
+          };
+        } else {
+          errEl.classList.remove('hidden');
+          card.classList.remove('shake-anim');
+          void card.offsetWidth;
+          card.classList.add('shake-anim');
+          input.value = '';
+          input.focus();
+          return;
+        }
+      }
+
+      errEl.classList.add('hidden');
+      input.value = '';
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appContent').classList.remove('hidden');
+
+      applyPermissionRestrictions();
+      updateCounts();
+      renderReminders();
+    }
+
+    // قفل البرنامج والعودة لشاشة إدخال الرمز
+    function lockApp() {
+      activePermission = null;
+      document.getElementById('reminderPopover').classList.add('hidden');
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('appContent').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('loginPinInput').value = '';
+      document.getElementById('loginPinError').classList.add('hidden');
+      setTimeout(() => document.getElementById('loginPinInput').focus(), 100);
+    }
+
+    function applyPermissionRestrictions() {
+      if (!activePermission) return;
+      const btnEntry = document.getElementById('tabBtnEntry');
+      const btnLog = document.getElementById('tabBtnLog');
+      const bellBtn = document.getElementById('bellBtn');
+
+      btnEntry.classList.toggle('opacity-40', !activePermission.canEntry);
+      btnEntry.disabled = !activePermission.canEntry;
+
+      btnLog.classList.toggle('opacity-40', !activePermission.canLog);
+      btnLog.disabled = !activePermission.canLog;
+
+      bellBtn.classList.toggle('opacity-40', !activePermission.canBell);
+      bellBtn.disabled = !activePermission.canBell;
+      if (!activePermission.canBell) {
+        document.getElementById('reminderPopover').classList.add('hidden');
+      }
+
+      if (activePermission.canEntry) {
+        switchTab('entry');
+      } else if (activePermission.canLog) {
+        switchTab('log');
+      } else {
+        document.getElementById('tabEntry').classList.add('hidden');
+        document.getElementById('tabLog').classList.add('hidden');
+      }
+    }
+
+    function openSettingsModal() {
+      if (!activePermission) return;
+      document.getElementById('reminderPopover').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPinError').classList.add('hidden');
+
+      if (activePermission.isAdmin) {
+        document.getElementById('adminAuthBox').classList.add('hidden');
+        document.getElementById('permissionsPanel').classList.remove('hidden');
+        renderPermissionsList();
+      } else {
+        document.getElementById('adminAuthBox').classList.remove('hidden');
+        document.getElementById('permissionsPanel').classList.add('hidden');
+        setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+      }
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const errEl = document.getElementById('adminPinError');
+      if (pin === ADMIN_PIN) {
+        errEl.classList.add('hidden');
+        activePermission = {
+          isAdmin: true,
+          code: ADMIN_PIN,
+          canEntry: true,
+          canLog: true,
+          canDelete: true,
+          canBell: true
+        };
+        applyPermissionRestrictions();
+        renderReminders();
+        renderLog();
+        document.getElementById('adminAuthBox').classList.add('hidden');
+        document.getElementById('permissionsPanel').classList.remove('hidden');
+        renderPermissionsList();
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // إضافة رمز صلاحية إلى Firebase + المحلي
+    async function addPermissionCode() {
+      const code = document.getElementById('newRoleCode').value.trim();
+      if (!code) {
+        alert('يرجى كتابة الرمز أولاً.');
+        return;
+      }
+      if (code === ADMIN_PIN) {
+        alert('هذا الرمز مخصص للأدمن.');
+        return;
+      }
+      if (staffPermissions.some(p => p.code === code)) {
+        alert('هذا الرمز مضاف مسبقاً.');
+        return;
+      }
+
+      const id = Date.now();
+      const entry = {
+        id: id,
+        code: code,
+        canEntry: document.getElementById('permEntry').checked,
+        canLog: document.getElementById('permLog').checked,
+        canDelete: document.getElementById('permDelete').checked,
+        canBell: document.getElementById('permBell').checked
+      };
+
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/permissions/${id}`).set(entry);
+      } else {
+        staffPermissions.unshift(entry);
+        localStorage.setItem('my_notebook_permissions', JSON.stringify(staffPermissions));
+        renderPermissionsList();
+      }
+
+      document.getElementById('newRoleCode').value = '';
+    }
+
+    // إزالة رمز صلاحية من Firebase + المحلي
+    async function removePermissionCode(id) {
+      if (!confirm('هل تريد إزالة هذا الرمز وصلاحياته؟')) return;
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/permissions/${id}`).remove();
+      } else {
+        staffPermissions = staffPermissions.filter(p => p.id !== id);
+        localStorage.setItem('my_notebook_permissions', JSON.stringify(staffPermissions));
+        renderPermissionsList();
+      }
+    }
+
+    function renderPermissionsList() {
+      const container = document.getElementById('permissionsListContainer');
+      if (!container) return;
+      if (staffPermissions.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
+            لا توجد رموز صلاحيات مضافة حالياً.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = staffPermissions.map(p => {
+        const tags = [];
+        if (p.canEntry) tags.push('إدخال');
+        if (p.canLog) tags.push('السجل');
+        if (p.canDelete) tags.push('حذف');
+        if (p.canBell) tags.push('الجرس');
+
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-sm font-extrabold text-white tracking-wider">${escapeHtml(p.code)}</span>
+              <p class="text-[11px] text-slate-400 mt-0.5">${tags.length ? tags.join(' • ') : 'بدون صلاحيات'}</p>
+            </div>
+            <button type="button" onclick="removePermissionCode(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold border border-red-500/20 shrink-0">
+              إزالة
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('bellWrapper');
+      const popover = document.getElementById('reminderPopover');
+      if (wrapper && popover && !wrapper.contains(e.target)) {
+        popover.classList.add('hidden');
       }
     });
 
-    function isGitHubConfigured() {
-      return Boolean(ghConfig.enabled && ghConfig.owner && ghConfig.repo && ghConfig.token);
+    function toggleReminderPopover(event) {
+      event.stopPropagation();
+      if (!activePermission || !activePermission.canBell) return;
+      const popover = document.getElementById('reminderPopover');
+      popover.classList.toggle('hidden');
+      if (!popover.classList.contains('hidden')) {
+        renderReminders();
+      }
     }
 
-    function updateGitHubBadge() {
-      const el = document.getElementById('gh-status-badge');
-      if (!el) return;
-      if (isGitHubConfigured()) {
-        el.textContent = `GitHub متصل: ${ghConfig.owner}/${ghConfig.repo}`;
-        el.className = 'px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold';
+    function getFieldLabelsByType(type) {
+      if (type === 'داخلية') {
+        return { personLabel: 'الموظف', companyLabel: 'القسم' };
+      }
+      return { personLabel: 'الزبون', companyLabel: 'الشركة' };
+    }
+
+    function getUpcomingNotes() {
+      const todayStr = getLocalTodayStr();
+      return notesDatabase
+        .filter(item => item.date && item.date >= todayStr)
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderReminders() {
+      const todayStr = getLocalTodayStr();
+      const upcoming = getUpcomingNotes();
+      const badge = document.getElementById('bellBadge');
+      const countText = document.getElementById('popoverCountText');
+      const listEl = document.getElementById('reminderList');
+
+      countText.textContent = `${upcoming.length} ${upcoming.length === 1 ? 'تنبيه' : 'تنبيهات'}`;
+
+      if (upcoming.length > 0 && activePermission && activePermission.canBell) {
+        badge.textContent = upcoming.length;
+        badge.classList.remove('hidden');
       } else {
-        el.textContent = 'GitHub: محلي فقط';
-        el.className = 'px-2 py-1 rounded-lg bg-white/5 text-slate-300 font-bold';
-      }
-    }
-
-    function syncMainAdminToUsers() {
-      const idx = usersList.findIndex(u => u.id === 'u-main' || u.username === 'admin');
-      if (idx >= 0) {
-        usersList[idx].username = authCreds.username;
-        usersList[idx].password = authCreds.password;
-      } else {
-        usersList.unshift({
-          id: 'u-main',
-          name: 'المدير العام',
-          username: authCreds.username,
-          password: authCreds.password,
-          role: 'مسؤول'
-        });
-      }
-      localStorage.setItem(KEY_USERS, JSON.stringify(usersList));
-    }
-
-    async function loadRemoteCmsDataIfAvailable() {
-      if (!ghConfig.owner || !ghConfig.repo) return;
-      const branch = ghConfig.branch || 'main';
-      const dataFile = ghConfig.dataFile || 'cms-data.json';
-      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/${encodeURIComponent(branch)}/${dataFile.replace(/^\/+/, '')}?t=${Date.now()}`;
-      try {
-        const res = await fetch(rawUrl);
-        if (!res.ok) return;
-        const remote = await res.json();
-        if (remote && typeof remote === 'object') {
-          siteData = Object.assign({}, DEFAULT_DATA, remote);
-          siteData.home = Object.assign({}, DEFAULT_DATA.home, remote.home || {});
-          siteData.about = Object.assign({}, DEFAULT_DATA.about, remote.about || {});
-          siteData.quality = Object.assign({}, DEFAULT_DATA.quality, remote.quality || {});
-          siteData.contact = Object.assign({}, DEFAULT_DATA.contact, remote.contact || {});
-          if (!Array.isArray(siteData.tabs) || !siteData.tabs.length) siteData.tabs = DEFAULT_DATA.tabs;
-          localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
-          renderAll();
-        }
-      } catch (_) {}
-    }
-
-    function initApp() {
-      try {
-        const savedGh = JSON.parse(localStorage.getItem(KEY_GH_CONFIG) || 'null');
-        if (savedGh) ghConfig = Object.assign({}, ghConfig, savedGh);
-      } catch (_) {}
-
-      try {
-        const savedAuth = JSON.parse(localStorage.getItem(KEY_AUTH) || 'null');
-        if (savedAuth && savedAuth.username && savedAuth.password) {
-          authCreds = savedAuth;
-        }
-      } catch (_) {}
-
-      try {
-        const savedUsers = JSON.parse(localStorage.getItem(KEY_USERS) || 'null');
-        if (Array.isArray(savedUsers) && savedUsers.length) {
-          usersList = savedUsers;
-        }
-      } catch (_) {}
-      syncMainAdminToUsers();
-
-      try {
-        const savedData = JSON.parse(localStorage.getItem(KEY_DATA) || 'null');
-        siteData = savedData ? Object.assign({}, DEFAULT_DATA, savedData) : JSON.parse(JSON.stringify(DEFAULT_DATA));
-        siteData.home = Object.assign({}, DEFAULT_DATA.home, (savedData && savedData.home) || {});
-        siteData.about = Object.assign({}, DEFAULT_DATA.about, (savedData && savedData.about) || {});
-        siteData.quality = Object.assign({}, DEFAULT_DATA.quality, (savedData && savedData.quality) || {});
-        siteData.contact = Object.assign({}, DEFAULT_DATA.contact, (savedData && savedData.contact) || {});
-        if (!Array.isArray(siteData.tabs) || !siteData.tabs.length) siteData.tabs = DEFAULT_DATA.tabs;
-      } catch (_) {
-        siteData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        badge.classList.add('hidden');
       }
 
-      isLoggedIn = localStorage.getItem(KEY_SESSION) === 'true';
-      try {
-        currentUser = JSON.parse(localStorage.getItem(KEY_CURRENT_USER) || 'null');
-      } catch (_) {
-        currentUser = null;
+      if (upcoming.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-6 text-center text-slate-400 text-xs sm:text-sm">
+            لا توجد ملاحظات لليوم أو مواعيد قادمة حالياً.
+          </div>
+        `;
+        return;
       }
-      if (isLoggedIn && !currentUser) {
-        currentUser = usersList[0] || { name: authCreds.username, username: authCreds.username, role: 'مسؤول' };
-      }
 
-      renderAll();
-      loadRemoteCmsDataIfAvailable();
-    }
+      listEl.innerHTML = upcoming.map(item => {
+        const isToday = item.date === todayStr;
+        const statusLabel = isToday ? 'اليوم' : 'قادم';
+        const statusClass = isToday
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
 
-    function t(ar, en) {
-      return currentLang === 'ar' ? (ar || en || '') : (en || ar || '');
-    }
+        const labels = getFieldLabelsByType(item.type);
+        const metaParts = [];
+        if (item.person) metaParts.push(`${labels.personLabel}: ${escapeHtml(item.person)}`);
+        if (item.company) metaParts.push(`${labels.companyLabel}: ${escapeHtml(item.company)}`);
+        const metaText = metaParts.length ? `<p class="text-[11px] text-slate-400 mt-0.5">${metaParts.join(' • ')}</p>` : '';
 
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+        const firstNote = item.notes && item.notes.length ? escapeHtml(item.notes[0]) : '';
+        const extraCount = item.notes && item.notes.length > 1 ? ` (+${item.notes.length - 1} أخرى)` : '';
 
-    function showToast(msg, type = 'info') {
-      const c = document.getElementById('toast-container');
-      const div = document.createElement('div');
-      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-xl border ${
-        type === 'success' ? 'bg-[#127A7E] border-[#37B5BA] text-white' :
-        type === 'error' ? 'bg-rose-900 border-rose-500 text-white' :
-        'bg-[#1D232A] border-white/15 text-white'
-      }`;
-      div.textContent = msg;
-      c.appendChild(div);
-      setTimeout(() => div.remove(), 3500);
-    }
-
-    function toggleLanguage() {
-      currentLang = currentLang === 'ar' ? 'en' : 'ar';
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('lang-toggle-label').textContent = currentLang === 'ar' ? 'EN' : 'AR';
-      renderAll();
-    }
-
-    function renderLogoInto(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (siteData.customLogo) {
-        el.innerHTML = `<img src="${escapeHtml(siteData.customLogo)}" alt="Logo" class="w-full h-full object-contain" onerror="this.outerHTML = getOfficialLogoSVG('w-full h-full')" />`;
-      } else {
-        el.innerHTML = getOfficialLogoSVG('w-full h-full');
-      }
-    }
-
-    function renderTopTabs() {
-      const nav = document.getElementById('top-tabs-bar');
-      nav.innerHTML = siteData.tabs.filter(tb => tb.visible).map(tb => {
-        const active = currentTab === tb.id;
         return `
-          <button onclick="navigateTo('${tb.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
-            active ? 'bg-[#127A7E] text-white' : 'text-slate-300 hover:text-white hover:bg-white/10'
-          }">
-            ${escapeHtml(t(tb.labelAr, tb.labelEn))}
+          <button type="button" onclick="openNoteInLog('${item.date}')" class="w-full text-right bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/40 rounded-lg p-2.5 transition block">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded border ${statusClass}">${statusLabel} (${item.type})</span>
+              <span class="text-[11px] font-bold text-slate-400">📅 ${item.date}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-100 line-clamp-2">${firstNote}<span class="text-amber-400 text-xs">${extraCount}</span></p>
+            ${metaText}
           </button>
         `;
       }).join('');
     }
 
-    function navigateTo(tabId) {
-      currentTab = tabId;
-      renderTopTabs();
-      renderPageContent();
+    function openNoteInLog(dateStr) {
+      if (!activePermission || !activePermission.canLog) return;
+      document.getElementById('reminderPopover').classList.add('hidden');
+      document.getElementById('filterDate').value = dateStr;
+      switchTab('log');
     }
 
-    function renderPageContent() {
-      const main = document.getElementById('app-content');
-      document.body.classList.toggle('edit-mode-active', isLoggedIn);
-      document.getElementById('live-admin-bar').classList.toggle('hidden', !isLoggedIn);
-      document.getElementById('nav-cms-btn').textContent = isLoggedIn ? 'وضع التعديل' : 'لوحة التحكم';
-      updateGitHubBadge();
+    function switchTab(tab) {
+      if (!activePermission) return;
+      if (tab === 'entry' && !activePermission.canEntry) return;
+      if (tab === 'log' && !activePermission.canLog) return;
 
-      const badge = document.getElementById('active-user-badge');
-      if (badge && isLoggedIn && currentUser) {
-        badge.textContent = `${currentUser.name || currentUser.username} (${currentUser.role || 'مستخدم'})`;
+      const tabEntry = document.getElementById('tabEntry');
+      const tabLog = document.getElementById('tabLog');
+      const btnEntry = document.getElementById('tabBtnEntry');
+      const btnLog = document.getElementById('tabBtnLog');
+
+      if (tab === 'entry') {
+        tabEntry.classList.remove('hidden');
+        tabLog.classList.add('hidden');
+        btnEntry.className = 'py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition';
+        btnLog.className = `py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition ${!activePermission.canLog ? 'opacity-40' : ''}`;
+      } else {
+        tabEntry.classList.add('hidden');
+        tabLog.classList.remove('hidden');
+        btnLog.className = 'py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition';
+        btnEntry.className = `py-1.5 sm:py-2 px-2 rounded-lg font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition ${!activePermission.canEntry ? 'opacity-40' : ''}`;
+        renderLog();
       }
+    }
 
-      if (currentTab === 'about') {
-        main.innerHTML = `
-          <section class="max-w-6xl mx-auto px-4 py-12 space-y-6">
-            <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('من نحن', 'About Us'))}</h1>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div data-cms-editable onclick="editTextField('about.overviewAr', 'about.overviewEn', 'نبذة عن الشركة')" class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-2">
-                <div class="text-xs font-extrabold text-[#37B5BA]">${escapeHtml(t('نبذة تعريفية', 'Overview'))}</div>
-                <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(t(siteData.about.overviewAr, siteData.about.overviewEn))}</p>
-              </div>
-              <div data-cms-editable onclick="editTextField('about.visionAr', 'about.visionEn', 'الرؤية')" class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-2">
-                <div class="text-xs font-extrabold text-[#37B5BA]">${escapeHtml(t('الرؤية', 'Vision'))}</div>
-                <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(t(siteData.about.visionAr, siteData.about.visionEn))}</p>
-              </div>
-            </div>
-          </section>
-        `;
-        return;
+    function setNoteType(type) {
+      currentNoteType = type;
+      const btnIn = document.getElementById('btnInternal');
+      const btnEx = document.getElementById('btnExternal');
+      const personLabel = document.getElementById('personLabelText');
+      const companyLabel = document.getElementById('companyLabelText');
+      const personInput = document.getElementById('personName');
+      const companyInput = document.getElementById('companyName');
+
+      const activeClass = 'py-2 px-2.5 rounded-lg font-extrabold text-xs sm:text-sm border-2 border-amber-500 bg-amber-500/20 text-amber-300 transition';
+      const inactiveClass = 'py-2 px-2.5 rounded-lg font-extrabold text-xs sm:text-sm border-2 border-slate-700 bg-slate-800 text-slate-400 hover:border-slate-600 transition';
+
+      if (type === 'داخلية') {
+        btnIn.className = activeClass;
+        btnEx.className = inactiveClass;
+        personLabel.textContent = 'اسم الموظف';
+        personInput.placeholder = 'اكتب اسم الموظف...';
+        companyLabel.textContent = 'القسم';
+        companyInput.placeholder = 'اكتب اسم القسم...';
+      } else {
+        btnEx.className = activeClass;
+        btnIn.className = inactiveClass;
+        personLabel.textContent = 'اسم الزبون';
+        personInput.placeholder = 'اكتب اسم الزبون...';
+        companyLabel.textContent = 'اسم الشركة';
+        companyInput.placeholder = 'اكتب اسم الشركة...';
       }
+    }
 
-      if (currentTab === 'services') {
-        main.innerHTML = `
-          <section class="max-w-6xl mx-auto px-4 py-12 space-y-8">
-            <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('خدماتنا', 'Services'))}</h1>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              ${siteData.services.map((s, idx) => `
-                <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-                  <img data-cms-editable onclick="editImageField('services[${idx}].image', 'صورة الخدمة')" src="${escapeHtml(s.image || FALLBACK_IMG)}" alt="" class="w-full h-44 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
-                  <div class="p-5 space-y-2">
-                    <h2 data-cms-editable onclick="editTextField('services[${idx}].titleAr', 'services[${idx}].titleEn', 'اسم الخدمة')" class="text-lg font-extrabold text-white">${escapeHtml(t(s.titleAr, s.titleEn))}</h2>
-                    <p data-cms-editable onclick="editTextField('services[${idx}].descAr', 'services[${idx}].descEn', 'وصف الخدمة')" class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(t(s.descAr, s.descEn))}</p>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-        return;
-      }
-
-      if (currentTab === 'products') {
-        main.innerHTML = `
-          <section class="max-w-6xl mx-auto px-4 py-12 space-y-8">
-            <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('منتجاتنا', 'Products'))}</h1>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              ${siteData.products.map((p, idx) => `
-                <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden flex flex-col sm:flex-row">
-                  <img data-cms-editable onclick="editImageField('products[${idx}].image', 'صورة المنتج')" src="${escapeHtml(p.image || FALLBACK_IMG)}" alt="" class="w-full sm:w-44 h-44 sm:h-auto object-cover shrink-0" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
-                  <div class="p-5 space-y-2 flex-1">
-                    <h2 data-cms-editable onclick="editTextField('products[${idx}].nameAr', 'products[${idx}].nameEn', 'اسم المنتج')" class="text-lg font-extrabold text-white">${escapeHtml(t(p.nameAr, p.nameEn))}</h2>
-                    <p data-cms-editable onclick="editTextField('products[${idx}].descAr', 'products[${idx}].descEn', 'مواصفات المنتج')" class="text-xs sm:text-sm text-slate-300">${escapeHtml(t(p.descAr, p.descEn))}</p>
-                    <div class="text-xs font-bold text-[#37B5BA] pt-1">${escapeHtml(p.strength)} • ${escapeHtml(p.slump)}</div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-        return;
-      }
-
-      if (currentTab === 'projects') {
-        main.innerHTML = `
-          <section class="max-w-6xl mx-auto px-4 py-12 space-y-8">
-            <div class="flex items-center justify-between gap-3">
-              <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('مشاريعنا', 'Projects'))}</h1>
-              ${isLoggedIn ? `<button onclick="openFullSectionsDrawer('projects')" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-extrabold cursor-pointer">+ إضافة مشروع</button>` : ''}
-            </div>
-            ${
-              !siteData.projects.length
-                ? `<div class="bg-[#181D22] border border-dashed border-white/15 rounded-2xl p-8 text-center text-sm text-slate-400">${escapeHtml(t('لا توجد مشاريع مضافة بعد.', 'No projects added yet.'))}</div>`
-                : `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    ${siteData.projects.map((prj, idx) => `
-                      <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden">
-                        <img data-cms-editable onclick="editImageField('projects[${idx}].image', 'صورة المشروع')" src="${escapeHtml(prj.image || FALLBACK_IMG)}" alt="" class="w-full h-44 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
-                        <div class="p-4 space-y-1.5">
-                          <h2 data-cms-editable onclick="editTextField('projects[${idx}].titleAr', 'projects[${idx}].titleEn', 'اسم المشروع')" class="text-base font-extrabold text-white">${escapeHtml(t(prj.titleAr, prj.titleEn))}</h2>
-                          <p class="text-xs text-[#37B5BA]">${escapeHtml(prj.locationAr || '')}</p>
-                          <p data-cms-editable onclick="editTextField('projects[${idx}].descAr', 'projects[${idx}].descEn', 'تفاصيل المشروع')" class="text-xs text-slate-300">${escapeHtml(t(prj.descAr, prj.descEn))}</p>
-                        </div>
-                      </div>
-                    `).join('')}
-                  </div>`
-            }
-          </section>
-        `;
-        return;
-      }
-
-      if (currentTab === 'equipment') {
-        main.innerHTML = `
-          <section class="max-w-6xl mx-auto px-4 py-12 space-y-8">
-            <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('المعدات والمعامل', 'Equipment & Plants'))}</h1>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              ${siteData.equipment.map((eq, idx) => `
-                <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden">
-                  <img data-cms-editable onclick="editImageField('equipment[${idx}].image', 'صورة المعدة')" src="${escapeHtml(eq.image || FALLBACK_IMG)}" alt="" class="w-full h-48 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
-                  <div class="p-5 space-y-2">
-                    <h2 data-cms-editable onclick="editTextField('equipment[${idx}].titleAr', 'equipment[${idx}].titleEn', 'اسم المعدة')" class="text-lg font-extrabold text-white">${escapeHtml(t(eq.titleAr, eq.titleEn))}</h2>
-                    <p data-cms-editable onclick="editTextField('equipment[${idx}].descAr', 'equipment[${idx}].descEn', 'وصف المعدة')" class="text-xs sm:text-sm text-slate-300">${escapeHtml(t(eq.descAr, eq.descEn))}</p>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-        return;
-      }
-
-      if (currentTab === 'quality') {
-        main.innerHTML = `
-          <section class="max-w-6xl mx-auto px-4 py-12 space-y-6">
-            <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('الجودة والسلامة', 'Quality & Safety'))}</h1>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div data-cms-editable onclick="editTextField('quality.labAr', 'quality.labEn', 'الفحوصات المختبرية')" class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-2">
-                <div class="text-xs font-extrabold text-[#37B5BA]">${escapeHtml(t('ضبط الجودة والفحوصات', 'Quality & Lab'))}</div>
-                <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(t(siteData.quality.labAr, siteData.quality.labEn))}</p>
-              </div>
-              <div data-cms-editable onclick="editTextField('quality.safetyAr', 'quality.safetyEn', 'السلامة المهنية')" class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-2">
-                <div class="text-xs font-extrabold text-[#37B5BA]">${escapeHtml(t('السلامة المهنية', 'Occupational Safety'))}</div>
-                <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(t(siteData.quality.safetyAr, siteData.quality.safetyEn))}</p>
-              </div>
-            </div>
-          </section>
-        `;
-        return;
-      }
-
-      if (currentTab === 'contact') {
-        main.innerHTML = `
-          <section class="max-w-5xl mx-auto px-4 py-12 space-y-6">
-            <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('اتصل بنا', 'Contact Us'))}</h1>
-            <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-3 text-sm">
-              <div data-cms-editable onclick="editTextField('contact.addressAr', 'contact.addressEn', 'العنوان')" class="text-slate-200">
-                <strong class="text-[#37B5BA]">${escapeHtml(t('العنوان:', 'Address:'))}</strong> ${escapeHtml(t(siteData.contact.addressAr, siteData.contact.addressEn))}
-              </div>
-              <div class="text-slate-200"><strong class="text-[#37B5BA]">${escapeHtml(t('الهاتف:', 'Phone:'))}</strong> <span dir="ltr">${escapeHtml(siteData.contact.phone)}</span></div>
-              <div class="text-slate-200"><strong class="text-[#37B5BA]">${escapeHtml(t('البريد:', 'Email:'))}</strong> ${escapeHtml(siteData.contact.email)}</div>
-            </div>
-          </section>
-        `;
-        return;
-      }
-
-      main.innerHTML = `
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-7 space-y-5">
-              <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[#181D22] border border-white/10">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#37B5BA]"></span>
-                <span data-cms-editable onclick="editTextField('brandNameAr', 'brandNameEn', 'اسم الشركة')" class="text-xs font-extrabold text-[#37B5BA]">
-                  ${escapeHtml(t(siteData.brandNameAr, siteData.brandNameEn))}
-                </span>
-              </div>
-
-              <h1 data-cms-editable onclick="editTextField('home.headlineAr', 'home.headlineEn', 'العنوان الرئيسي')" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
-                ${escapeHtml(t(siteData.home.headlineAr, siteData.home.headlineEn))}
-              </h1>
-
-              <p data-cms-editable onclick="editTextField('home.introAr', 'home.introEn', 'النص التعريفي')" class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                ${escapeHtml(t(siteData.home.introAr, siteData.home.introEn))}
-              </p>
-
-              <div class="flex flex-wrap gap-3 pt-1">
-                <button onclick="openQuoteModal()" class="px-6 py-3 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-extrabold text-sm transition cursor-pointer">
-                  ${escapeHtml(t('طلب عرض سعر', 'Request a Quote'))}
-                </button>
-                <button onclick="navigateTo('services')" class="px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-sm transition cursor-pointer">
-                  ${escapeHtml(t('استكشف خدماتنا', 'Explore Services'))}
-                </button>
-              </div>
-            </div>
-
-            <div class="lg:col-span-5">
-              <div class="rounded-3xl overflow-hidden border border-white/15 bg-[#181D22] shadow-2xl">
-                <img data-cms-editable onclick="editImageField('home.heroImage', 'صورة الواجهة الرئيسية')" src="${escapeHtml(siteData.home.heroImage || FALLBACK_IMG)}" alt="Hero" class="w-full h-72 sm:h-96 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
-              </div>
-            </div>
-          </div>
-        </section>
+    function addNoteField() {
+      const container = document.getElementById('notesListContainer');
+      const row = document.createElement('div');
+      row.className = 'flex gap-1.5 items-start';
+      row.innerHTML = `
+        <textarea rows="3" placeholder="اكتب ملاحظة إضافية..." class="note-item-input w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-base leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+        <button type="button" onclick="this.parentElement.remove()" title="حذف هذه الملاحظة" class="w-10 h-10 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold shrink-0">✕</button>
       `;
+      container.appendChild(row);
     }
 
-    function handleCmsHeaderButton() {
-      if (isLoggedIn) {
-        showToast('أنت في وضع التعديل المباشر: انقر على أي نص أو صورة لتعديلها.', 'info');
-      } else {
-        document.getElementById('cms-login-error').classList.add('hidden');
-        document.getElementById('cms-login-modal').classList.remove('hidden');
-      }
-    }
+    // حفظ الملاحظة في Firebase Realtime Database + المحلي
+    async function saveNoteEntry() {
+      if (!activePermission || !activePermission.canEntry) return;
+      const date = document.getElementById('noteDate').value;
+      const person = document.getElementById('personName').value.trim();
+      const company = document.getElementById('companyName').value.trim();
+      const noteInputs = document.querySelectorAll('.note-item-input');
+      
+      const notesList = [];
+      noteInputs.forEach(input => {
+        const val = input.value.trim();
+        if (val) notesList.push(val);
+      });
 
-    function closeLoginModal() {
-      document.getElementById('cms-login-modal').classList.add('hidden');
-    }
-
-    function handleCmsLogin(e) {
-      e.preventDefault();
-      const u = document.getElementById('cms-login-user').value.trim();
-      const p = document.getElementById('cms-login-pass').value;
-      const err = document.getElementById('cms-login-error');
-
-      const matchedUser = usersList.find(item => item.username === u && item.password === p);
-      const isMainAdmin = (u === authCreds.username && p === authCreds.password);
-
-      if (matchedUser || isMainAdmin) {
-        isLoggedIn = true;
-        currentUser = matchedUser || { name: authCreds.username, username: authCreds.username, role: 'مسؤول' };
-        localStorage.setItem(KEY_SESSION, 'true');
-        localStorage.setItem(KEY_CURRENT_USER, JSON.stringify(currentUser));
-        err.classList.add('hidden');
-        closeLoginModal();
-        renderPageContent();
-        showToast(`أهلاً ${currentUser.name || currentUser.username}؛ يمكنك الآن تعديل أي نص أو صورة مباشرة.`, 'success');
-      } else {
-        err.textContent = 'بيانات الدخول غير صحيحة. تأكد من اسم المستخدم وكلمة المرور.';
-        err.classList.remove('hidden');
-      }
-    }
-
-    function logoutCms() {
-      isLoggedIn = false;
-      currentUser = null;
-      localStorage.removeItem(KEY_SESSION);
-      localStorage.removeItem(KEY_CURRENT_USER);
-      renderPageContent();
-      showToast('تم الخروج من وضع التعديل.', 'info');
-    }
-
-    function getByPath(obj, path) {
-      return path.replace(/\[(\d+)\]/g, '.$1').split('.').reduce((acc, k) => (acc ? acc[k] : undefined), obj);
-    }
-
-    function setByPath(obj, path, val) {
-      const parts = path.replace(/\[(\d+)\]/g, '.$1').split('.');
-      let cur = obj;
-      for (let i = 0; i < parts.length - 1; i++) {
-        cur = cur[parts[i]];
-      }
-      cur[parts[parts.length - 1]] = val;
-    }
-
-    function editTextField(pathAr, pathEn, label) {
-      if (!isLoggedIn) return;
-      pendingEdit = { type: 'text', pathAr, pathEn };
-      pendingUploadFile = null;
-      pendingPreviewDataUrl = '';
-      document.getElementById('elem-modal-title').textContent = `تعديل: ${label}`;
-      document.getElementById('elem-text-fields').classList.remove('hidden');
-      document.getElementById('elem-image-fields').classList.add('hidden');
-      document.getElementById('elem-val-ar').value = getByPath(siteData, pathAr) || '';
-      document.getElementById('elem-val-en').value = getByPath(siteData, pathEn) || '';
-      document.getElementById('element-editor-modal').classList.remove('hidden');
-    }
-
-    function editImageField(pathImg, label) {
-      if (!isLoggedIn) return;
-      pendingEdit = { type: 'image', pathImg };
-      pendingUploadFile = null;
-      pendingPreviewDataUrl = '';
-      document.getElementById('elem-upload-status').textContent = '';
-      const curVal = getByPath(siteData, pathImg) || '';
-      document.getElementById('elem-modal-title').textContent = `تغيير الصورة: ${label}`;
-      document.getElementById('elem-text-fields').classList.add('hidden');
-      document.getElementById('elem-image-fields').classList.remove('hidden');
-      const inputEl = document.getElementById('elem-img-url');
-      inputEl.value = curVal.startsWith('data:') ? '' : curVal;
-      updateElementImgPreview(curVal);
-      document.getElementById('element-editor-modal').classList.remove('hidden');
-    }
-
-    function updateElementImgPreview(val) {
-      const img = document.getElementById('elem-img-preview');
-      const trimmed = (val || '').trim();
-      img.onerror = function () {
-        this.onerror = null;
-        this.src = FALLBACK_IMG;
-      };
-      img.src = trimmed || FALLBACK_IMG;
-    }
-
-    function handleElementFilePick(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (file.size > 4 * 1024 * 1024) {
-        showToast('حجم الصورة كبير (أكبر من 4MB)؛ اختر صورة أصغر لتفادي تعليق المتصفح.', 'error');
+      if (notesList.length === 0) {
+        alert('يرجى كتابة ملاحظة واحدة على الأقل قبل الإدخال.');
         return;
       }
-      pendingUploadFile = file;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        pendingPreviewDataUrl = ev.target.result || '';
-        updateElementImgPreview(pendingPreviewDataUrl);
-        if (isGitHubConfigured()) {
-          const cleanFolder = (ghConfig.folder || 'uploads').replace(/^\/+|\/+$/g, '');
-          const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-          document.getElementById('elem-img-url').value = `${cleanFolder}/${safeName}`;
-          document.getElementById('elem-upload-status').textContent = 'سيتم رفع الصورة إلى GitHub عند الضغط على حفظ';
-        } else {
-          document.getElementById('elem-upload-status').textContent = 'GitHub غير مفعّل؛ أدخل رابط صورة أو فعّل GitHub API';
-        }
-      };
-      reader.readAsDataURL(file);
-    }
 
-    function fileToBase64Content(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result || '');
-          const base64 = result.split(',')[1] || '';
-          resolve(base64);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    async function upsertFileToGitHub(repoPath, base64Content, commitMessage) {
-      const owner = encodeURIComponent(ghConfig.owner.trim());
-      const repo = encodeURIComponent(ghConfig.repo.trim());
-      const cleanPath = repoPath.replace(/^\/+/, '');
-      const branch = ghConfig.branch.trim() || 'main';
-      const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}`;
-      const headers = {
-        'Authorization': `Bearer ${ghConfig.token.trim()}`,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
-
-      let sha = undefined;
-      const checkRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
-      if (checkRes.ok) {
-        const existing = await checkRes.json();
-        if (existing && existing.sha) sha = existing.sha;
-      }
-
-      const body = {
-        message: commitMessage,
-        content: base64Content,
-        branch
-      };
-      if (sha) body.sha = sha;
-
-      const putRes = await fetch(apiBase, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify(body)
-      });
-
-      if (!putRes.ok) {
-        const errJson = await putRes.json().catch(() => ({}));
-        throw new Error(errJson.message || `GitHub API Error (${putRes.status})`);
-      }
-
-      const data = await putRes.json();
-      const rawUrl = (data && data.content && data.content.download_url)
-        ? data.content.download_url
-        : `https://raw.githubusercontent.com/${ghConfig.owner.trim()}/${ghConfig.repo.trim()}/${encodeURIComponent(branch)}/${cleanPath}`;
-      return { rawUrl, path: cleanPath };
-    }
-
-    function closeElementEditor() {
-      const saveBtn = document.getElementById('elem-save-btn');
-      if (saveBtn) {
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'حفظ التعديل';
-      }
-      pendingEdit = null;
-      pendingUploadFile = null;
-      pendingPreviewDataUrl = '';
-      document.getElementById('element-editor-modal').classList.add('hidden');
-    }
-
-    async function saveElementEditor() {
-      if (!pendingEdit) return;
-      const saveBtn = document.getElementById('elem-save-btn');
+      const saveBtn = document.getElementById('saveNoteBtn');
       saveBtn.disabled = true;
       saveBtn.textContent = 'جاري الحفظ...';
 
+      const id = Date.now();
+      const newEntry = {
+        id: id,
+        type: currentNoteType,
+        date: date,
+        person: person,
+        company: company,
+        notes: notesList,
+        createdAt: new Date().toISOString()
+      };
+
       try {
-        if (pendingEdit.type === 'text') {
-          setByPath(siteData, pendingEdit.pathAr, document.getElementById('elem-val-ar').value);
-          setByPath(siteData, pendingEdit.pathEn, document.getElementById('elem-val-en').value);
-          await publishChangesNow(true);
-          closeElementEditor();
-        } else if (pendingEdit.type === 'image') {
-          let finalImageValue = document.getElementById('elem-img-url').value.trim();
-
-          if (pendingUploadFile && isGitHubConfigured()) {
-            const cleanFolder = (ghConfig.folder || 'uploads').replace(/^\/+|\/+$/g, '');
-            const fileName = finalImageValue.includes('/') ? finalImageValue.split('/').pop() : `${Date.now()}-${pendingUploadFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-            const repoPath = `${cleanFolder}/${fileName}`;
-            const base64 = await fileToBase64Content(pendingUploadFile);
-            const uploaded = await upsertFileToGitHub(repoPath, base64, `Upload image: ${repoPath}`);
-            finalImageValue = `${uploaded.rawUrl}?v=${Date.now()}`;
-            showToast('تم رفع الصورة إلى GitHub بنجاح.', 'success');
-          } else if (!finalImageValue) {
-            showToast('يرجى إدخال رابط الصورة أو تفعيل GitHub API لرفع الملف.', 'error');
-            saveBtn.disabled = false;
-            saveBtn.textContent = 'حفظ التعديل';
-            return;
-          }
-
-          setByPath(siteData, pendingEdit.pathImg, finalImageValue);
-          await publishChangesNow(true);
-          closeElementEditor();
+        if (isFirebaseReady && db) {
+          await db.ref(`notebook_app/notes/${id}`).set(newEntry);
+        } else {
+          notesDatabase.unshift(newEntry);
+          localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+          updateCounts();
+          renderReminders();
         }
+
+        document.getElementById('personName').value = '';
+        document.getElementById('companyName').value = '';
+        document.getElementById('notesListContainer').innerHTML = `
+          <div class="flex gap-1.5 items-start">
+            <textarea rows="4" placeholder="اكتب الملاحظة هنا..." class="note-item-input w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-base leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+        `;
+
+        const toast = document.getElementById('saveToast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2500);
       } catch (err) {
-        showToast(`خطأ أثناء الحفظ: ${err.message}`, 'error');
+        alert('حدث خطأ أثناء الحفظ في قاعدة البيانات: ' + err.message);
+      } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'حفظ التعديل';
+        saveBtn.textContent = 'إدخال وحفظ الملاحظة';
       }
     }
 
-    async function publishChangesNow(syncRemote = false) {
-      try {
-        localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
-      } catch (err) {
-        showToast('تعذر الحفظ محلياً في المتصفح.', 'error');
-        return;
-      }
-      renderAll();
+    function updateCounts() {
+      document.getElementById('tabLogCount').textContent = notesDatabase.length;
+    }
 
-      if (syncRemote && isGitHubConfigured()) {
-        try {
-          const dataFile = (ghConfig.dataFile || 'cms-data.json').replace(/^\/+/, '');
-          const b64 = utf8ToBase64(JSON.stringify(siteData, null, 2));
-          await upsertFileToGitHub(dataFile, b64, `Update CMS data (${dataFile})`);
-          showToast('تم الحفظ ونشر التحديثات في GitHub.', 'success');
-        } catch (err) {
-          showToast(`تم الحفظ محلياً فقط، خطأ GitHub: ${err.message}`, 'error');
-        }
+    function clearDateFilter() {
+      document.getElementById('filterDate').value = '';
+      renderLog();
+    }
+
+    // حذف سجل من Firebase + المحلي
+    async function deleteEntry(id) {
+      if (!activePermission || !activePermission.canDelete) return;
+      if (!confirm('هل تريد حذف هذا السجل نهائياً؟')) return;
+
+      if (isFirebaseReady && db) {
+        await db.ref(`notebook_app/notes/${id}`).remove();
       } else {
-        showToast('تم حفظ التعديلات محلياً.', 'success');
+        notesDatabase = notesDatabase.filter(item => item.id !== id);
+        localStorage.setItem('my_notebook_notes', JSON.stringify(notesDatabase));
+        updateCounts();
+        renderReminders();
+        renderLog();
       }
     }
 
-    function openFullSectionsDrawer(tab = activeDrawerTab) {
-      activeDrawerTab = tab;
-      document.getElementById('sections-drawer-modal').classList.remove('hidden');
-      switchDrawerTab(tab);
-    }
+    function renderLog() {
+      if (!activePermission || !activePermission.canLog) return;
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filterType').value;
+      const dateFilter = document.getElementById('filterDate').value;
+      const container = document.getElementById('logListContainer');
 
-    function closeFullSectionsDrawer() {
-      document.getElementById('sections-drawer-modal').classList.add('hidden');
-    }
+      const filtered = notesDatabase.filter(item => {
+        const matchType = typeFilter === 'all' || item.type === typeFilter;
+        const matchDate = !dateFilter || item.date === dateFilter;
+        const allText = [
+          item.person || '',
+          item.company || '',
+          ...(item.notes || [])
+        ].join(' ').toLowerCase();
+        const matchQuery = !query || allText.includes(query);
 
-    function switchDrawerTab(tab) {
-      activeDrawerTab = tab;
-      ['projects', 'services', 'products', 'tabs', 'users', 'github', 'auth'].forEach(k => {
-        const btn = document.getElementById('dtab-' + k);
-        if (btn) btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${k === tab ? 'bg-[#127A7E] text-white' : 'bg-white/5 text-slate-300'}`;
+        return matchType && matchDate && matchQuery;
       });
 
-      const area = document.getElementById('drawer-content-area');
-
-      if (tab === 'projects') {
-        area.innerHTML = `
-          <form onsubmit="addProjectItem(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
-            <div class="text-xs font-extrabold text-[#37B5BA]">إضافة مشروع جديد</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input type="text" id="new-prj-ar" required placeholder="اسم المشروع (عربي)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-              <input type="text" id="new-prj-loc" placeholder="الموقع" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            </div>
-            <input type="text" id="new-prj-img" placeholder="رابط الصورة أو مسارها (مثال: uploads/project1.jpg)" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            <input type="text" id="new-prj-desc" placeholder="وصف المشروع" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">+ إضافة</button>
-          </form>
-          <div class="space-y-2">
-            ${siteData.projects.map((prj, i) => `
-              <div class="flex items-center justify-between bg-[#12161A] border border-white/10 rounded-xl px-4 py-2.5 text-xs">
-                <span class="font-bold text-white">${escapeHtml(prj.titleAr)}</span>
-                <button onclick="deleteArrItem('projects', ${i})" class="text-rose-400 font-bold cursor-pointer">حذف</button>
-              </div>
-            `).join('')}
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-slate-400 text-sm">
+            لا توجد ملاحظات مطابقة للبحث أو الفلترة الحالية.
           </div>
         `;
-      } else if (tab === 'services') {
-        area.innerHTML = `
-          <form onsubmit="addServiceItem(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
-            <div class="text-xs font-extrabold text-[#37B5BA]">إضافة خدمة جديدة</div>
-            <input type="text" id="new-srv-ar" required placeholder="اسم الخدمة (عربي)" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            <input type="text" id="new-srv-desc" required placeholder="وصف الخدمة (عربي)" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">+ إضافة خدمة</button>
-          </form>
-          <div class="space-y-2">
-            ${siteData.services.map((s, i) => `
-              <div class="flex items-center justify-between bg-[#12161A] border border-white/10 rounded-xl px-4 py-2.5 text-xs">
-                <span class="font-bold text-white">${escapeHtml(s.titleAr)}</span>
-                <button onclick="deleteArrItem('services', ${i})" class="text-rose-400 font-bold cursor-pointer">حذف</button>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (tab === 'products') {
-        area.innerHTML = `
-          <form onsubmit="addProductItem(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
-            <div class="text-xs font-extrabold text-[#37B5BA]">إضافة منتج خرساني</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" id="new-prd-name" required placeholder="اسم المنتج" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-              <input type="text" id="new-prd-str" placeholder="المقاومة (مثال: 35 MPa)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-              <input type="text" id="new-prd-slp" placeholder="اللدونة (مثال: 120 mm)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            </div>
-            <input type="text" id="new-prd-desc" required placeholder="الوصف" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">+ إضافة منتج</button>
-          </form>
-          <div class="space-y-2">
-            ${siteData.products.map((p, i) => `
-              <div class="flex items-center justify-between bg-[#12161A] border border-white/10 rounded-xl px-4 py-2.5 text-xs">
-                <span class="font-bold text-white">${escapeHtml(p.nameAr)} (${escapeHtml(p.strength)})</span>
-                <button onclick="deleteArrItem('products', ${i})" class="text-rose-400 font-bold cursor-pointer">حذف</button>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (tab === 'tabs') {
-        area.innerHTML = `
-          <div class="space-y-2">
-            ${siteData.tabs.map((tb, i) => `
-              <div class="flex items-center justify-between gap-2 bg-[#12161A] border border-white/10 rounded-xl p-3 text-xs">
-                <div class="flex items-center gap-2 flex-1">
-                  <input type="checkbox" ${tb.visible ? 'checked' : ''} onchange="siteData.tabs[${i}].visible = this.checked; publishChangesNow(true);" class="w-4 h-4 accent-[#127A7E]" />
-                  <input type="text" id="tab-edit-ar-${i}" value="${escapeHtml(tb.labelAr)}" class="px-2.5 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white font-bold flex-1" />
-                </div>
-                <button onclick="saveSingleTabLabel(${i})" class="px-3 py-1.5 rounded-lg bg-[#127A7E] text-white font-bold cursor-pointer">حفظ</button>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (tab === 'users') {
-        area.innerHTML = `
-          <form onsubmit="addCmsUser(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
-            <div class="text-xs font-extrabold text-[#37B5BA]">إضافة مسؤول أو مستخدم جديد</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input type="text" id="new-usr-name" required placeholder="الاسم الكامل للمستخدم" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-              <input type="text" id="new-usr-username" required placeholder="اسم المستخدم (للدخول)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input type="text" id="new-usr-pass" required placeholder="كلمة المرور" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-              <select id="new-usr-role" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs">
-                <option value="مسؤول">مسؤول</option>
-                <option value="محرر">محرر</option>
-              </select>
-            </div>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">+ إضافة مستخدم</button>
-          </form>
-
-          <div class="space-y-2">
-            ${usersList.map((u, i) => `
-              <div class="flex items-center justify-between gap-2 bg-[#12161A] border border-white/10 rounded-xl px-4 py-2.5 text-xs">
-                <div class="space-y-0.5">
-                  <div class="font-bold text-white">${escapeHtml(u.name || u.username)} <span class="text-[#37B5BA]">(${escapeHtml(u.role || 'مسؤول')})</span></div>
-                  <div class="text-slate-400">المستخدم: <span class="text-slate-200">${escapeHtml(u.username)}</span> • الرمز: <span class="text-slate-200">${escapeHtml(u.password)}</span></div>
-                </div>
-                ${
-                  u.id === 'u-main' || i === 0
-                    ? `<span class="text-[11px] text-slate-500 font-bold">حساب رئيسي</span>`
-                    : `<button onclick="deleteCmsUser(${i})" class="text-rose-400 font-bold cursor-pointer">حذف</button>`
-                }
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (tab === 'github') {
-        area.innerHTML = `
-          <form onsubmit="saveGitHubConfig(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-[#37B5BA]">إعدادات GitHub API لرفع الصور والمزامنة</span>
-              <label class="inline-flex items-center gap-2 font-bold text-white cursor-pointer">
-                <input type="checkbox" id="gh-enabled" ${ghConfig.enabled ? 'checked' : ''} class="w-4 h-4 accent-[#127A7E]" />
-                تفعيل الرفع التلقائي إلى GitHub
-              </label>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-slate-300 font-bold mb-1">Owner (اسم الحساب)</label>
-                <input type="text" id="gh-owner" value="${escapeHtml(ghConfig.owner)}" required placeholder="username" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-              </div>
-              <div>
-                <label class="block text-slate-300 font-bold mb-1">Repo (اسم المستودع)</label>
-                <input type="text" id="gh-repo" value="${escapeHtml(ghConfig.repo)}" required placeholder="wabsite" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-              </div>
-              <div>
-                <label class="block text-slate-300 font-bold mb-1">Branch (الفرع)</label>
-                <input type="text" id="gh-branch" value="${escapeHtml(ghConfig.branch || 'main')}" required placeholder="main" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-slate-300 font-bold mb-1">مجلد حفظ الصور في المستودع</label>
-                <input type="text" id="gh-folder" value="${escapeHtml(ghConfig.folder || 'uploads')}" placeholder="uploads" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-              </div>
-              <div>
-                <label class="block text-slate-300 font-bold mb-1">ملف البيانات المشترك (JSON)</label>
-                <input type="text" id="gh-datafile" value="${escapeHtml(ghConfig.dataFile || 'cms-data.json')}" placeholder="cms-data.json" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-slate-300 font-bold mb-1">GitHub Personal Access Token (صلاحية Contents: Read & Write)</label>
-              <input type="password" id="gh-token" value="${escapeHtml(ghConfig.token)}" required placeholder="github_pat_..." class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-            </div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold cursor-pointer">حفظ إعدادات GitHub</button>
-              <button type="button" onclick="testGitHubConnection()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer">اختبار الاتصال</button>
-            </div>
-          </form>
-        `;
-      } else if (tab === 'auth') {
-        area.innerHTML = `
-          <form onsubmit="saveNewAuth(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
-            <div class="text-xs font-extrabold text-[#37B5BA]">تحديث اسم المستخدم ورمز الدخول الرئيسي</div>
-            <input type="text" id="auth-new-user" value="${escapeHtml(authCreds.username)}" required class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            <input type="text" id="auth-new-pass" value="${escapeHtml(authCreds.password)}" required class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">حفظ بيانات الدخول</button>
-          </form>
-        `;
-      }
-    }
-
-    function saveGitHubConfig(e) {
-      e.preventDefault();
-      ghConfig = {
-        enabled: document.getElementById('gh-enabled').checked,
-        owner: document.getElementById('gh-owner').value.trim(),
-        repo: document.getElementById('gh-repo').value.trim(),
-        branch: document.getElementById('gh-branch').value.trim() || 'main',
-        folder: document.getElementById('gh-folder').value.trim() || 'uploads',
-        dataFile: document.getElementById('gh-datafile').value.trim() || 'cms-data.json',
-        token: document.getElementById('gh-token').value.trim()
-      };
-      localStorage.setItem(KEY_GH_CONFIG, JSON.stringify(ghConfig));
-      updateGitHubBadge();
-      showToast('تم حفظ إعدادات GitHub API.', 'success');
-    }
-
-    async function testGitHubConnection() {
-      const owner = document.getElementById('gh-owner').value.trim();
-      const repo = document.getElementById('gh-repo').value.trim();
-      const token = document.getElementById('gh-token').value.trim();
-      if (!owner || !repo || !token) {
-        showToast('أدخل Owner و Repo و Token أولاً.', 'error');
-        return;
-      }
-      try {
-        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json'
-          }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        showToast('الاتصال بالمستودع ناجح وجاهز لرفع الصور.', 'success');
-      } catch (err) {
-        showToast(`فشل الاتصال بالمستودع: ${err.message}`, 'error');
-      }
-    }
-
-    function addCmsUser(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-usr-name').value.trim();
-      const username = document.getElementById('new-usr-username').value.trim();
-      const password = document.getElementById('new-usr-pass').value;
-      const role = document.getElementById('new-usr-role').value;
-
-      if (!username || !password) return;
-      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        showToast('اسم المستخدم موجود مسبقاً.', 'error');
         return;
       }
 
-      usersList.push({
-        id: 'u-' + Date.now(),
-        name: name || username,
-        username,
-        password,
-        role
-      });
-      localStorage.setItem(KEY_USERS, JSON.stringify(usersList));
-      showToast('تمت إضافة المستخدم بنجاح.', 'success');
-      switchDrawerTab('users');
+      container.innerHTML = filtered.map(item => {
+        const badgeStyle = item.type === 'داخلية'
+          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+          : 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+
+        const labels = getFieldLabelsByType(item.type);
+
+        const notesHtml = (item.notes || []).map(n => `
+          <li class="flex items-start gap-2 text-slate-100 text-base leading-relaxed">
+            <span class="text-amber-400 font-bold mt-0.5">•</span>
+            <span>${escapeHtml(n)}</span>
+          </li>
+        `).join('');
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-md space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold border ${badgeStyle}">
+                  ملاحظة ${item.type}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-800 text-slate-300">
+                  📅 ${item.date || 'بدون تاريخ'}
+                </span>
+              </div>
+              ${activePermission.canDelete ? `
+                <button type="button" onclick="deleteEntry(${item.id})" class="text-xs px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-bold transition">
+                  حذف
+                </button>
+              ` : ''}
+            </div>
+
+            ${(item.person || item.company) ? `
+              <div class="flex flex-wrap gap-2 text-xs sm:text-sm">
+                ${item.person ? `<div class="bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800"><span class="text-slate-400">${labels.personLabel}:</span> <strong class="text-white">${escapeHtml(item.person)}</strong></div>` : ''}
+                ${item.company ? `<div class="bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800"><span class="text-slate-400">${labels.companyLabel}:</span> <strong class="text-white">${escapeHtml(item.company)}</strong></div>` : ''}
+              </div>
+            ` : ''}
+
+            <ul class="space-y-1.5">
+              ${notesHtml}
+            </ul>
+          </div>
+        `;
+      }).join('');
     }
 
-    function deleteCmsUser(idx) {
-      if (idx === 0 || usersList[idx]?.id === 'u-main') return;
-      usersList.splice(idx, 1);
-      localStorage.setItem(KEY_USERS, JSON.stringify(usersList));
-      showToast('تم حذف المستخدم.', 'info');
-      switchDrawerTab('users');
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
     }
-
-    function addProjectItem(e) {
-      e.preventDefault();
-      siteData.projects.unshift({
-        id: 'prj-' + Date.now(),
-        titleAr: document.getElementById('new-prj-ar').value.trim(),
-        titleEn: document.getElementById('new-prj-ar').value.trim(),
-        locationAr: document.getElementById('new-prj-loc').value.trim(),
-        descAr: document.getElementById('new-prj-desc').value.trim(),
-        descEn: document.getElementById('new-prj-desc').value.trim(),
-        image: document.getElementById('new-prj-img').value.trim() || '23.jpg'
-      });
-      publishChangesNow(true);
-      switchDrawerTab('projects');
-    }
-
-    function addServiceItem(e) {
-      e.preventDefault();
-      siteData.services.push({
-        id: 'srv-' + Date.now(),
-        titleAr: document.getElementById('new-srv-ar').value.trim(),
-        titleEn: document.getElementById('new-srv-ar').value.trim(),
-        descAr: document.getElementById('new-srv-desc').value.trim(),
-        descEn: document.getElementById('new-srv-desc').value.trim(),
-        image: '23.jpg'
-      });
-      publishChangesNow(true);
-      switchDrawerTab('services');
-    }
-
-    function addProductItem(e) {
-      e.preventDefault();
-      siteData.products.push({
-        id: 'prd-' + Date.now(),
-        nameAr: document.getElementById('new-prd-name').value.trim(),
-        nameEn: document.getElementById('new-prd-name').value.trim(),
-        strength: document.getElementById('new-prd-str').value.trim() || '30 MPa',
-        slump: document.getElementById('new-prd-slp').value.trim() || '120 mm',
-        descAr: document.getElementById('new-prd-desc').value.trim(),
-        descEn: document.getElementById('new-prd-desc').value.trim(),
-        image: '23.jpg'
-      });
-      publishChangesNow(true);
-      switchDrawerTab('products');
-    }
-
-    function deleteArrItem(key, idx) {
-      siteData[key].splice(idx, 1);
-      publishChangesNow(true);
-      switchDrawerTab(key);
-    }
-
-    function saveSingleTabLabel(idx) {
-      const val = document.getElementById('tab-edit-ar-' + idx).value.trim();
-      if (val) siteData.tabs[idx].labelAr = val;
-      publishChangesNow(true);
-    }
-
-    function saveNewAuth(e) {
-      e.preventDefault();
-      authCreds = {
-        username: document.getElementById('auth-new-user').value.trim() || 'admin',
-        password: document.getElementById('auth-new-pass').value || 'admin1993'
-      };
-      localStorage.setItem(KEY_AUTH, JSON.stringify(authCreds));
-      syncMainAdminToUsers();
-      showToast('تم حفظ اسم المستخدم ورمز الدخول الجديد.', 'success');
-    }
-
-    function openQuoteModal() {
-      document.getElementById('quote-modal').classList.remove('hidden');
-    }
-
-    function closeQuoteModal() {
-      document.getElementById('quote-modal').classList.add('hidden');
-    }
-
-    function submitQuote(e) {
-      e.preventDefault();
-      e.target.reset();
-      closeQuoteModal();
-      showToast('تم استلام طلب عرض السعر بنجاح.', 'success');
-    }
-
-    function renderAll() {
-      renderLogoInto('header-logo-box');
-      renderLogoInto('footer-logo-box');
-      renderLogoInto('login-modal-logo');
-      document.getElementById('header-brand-name').textContent = t(siteData.brandNameAr, siteData.brandNameEn);
-      document.getElementById('header-brand-sub').textContent = siteData.subNameEn || '';
-      document.getElementById('footer-brand-name').textContent = t(siteData.brandNameAr, siteData.brandNameEn);
-      document.getElementById('footer-copyright').textContent = `© ${new Date().getFullYear()} ${t(siteData.brandNameAr, siteData.brandNameEn)}. جميع الحقوق محفوظة.`;
-      renderTopTabs();
-      renderPageContent();
-    }
-
-    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
